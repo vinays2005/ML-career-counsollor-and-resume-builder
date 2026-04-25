@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Resume Builder</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+
+<script src="{{ url_for('static', filename='js/live_preview.js') }}"></script>
+<script src="{{ url_for('static', filename='js/template_switcher.js') }}"></script>
+
+<style>
+body{
+    font-family:'Poppins',sans-serif;
+    background:#f4f6fb;
+}
+
+.resume-header{
+    background:linear-gradient(135deg,#667eea,#764ba2);
+    color:white;
+    padding:80px 0;
+    text-align:center;
+}
+
+.resume-card{
+    border:none;
+    border-radius:15px;
+}
+
+.preview-box{
+    background:white;
+    padding:20px;
+    border-radius:12px;
+    min-height:300px;
+}
+
+.template-card{
+    position:relative;
+    padding:10px;
+    border-radius:12px;
+    border:2px solid transparent;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+.template-card:hover{
+    transform:translateY(-5px);
+}
+
+.active-template{
+    border:3px solid #667eea;
+    box-shadow:0 8px 20px rgba(102,126,234,0.3);
+}
+
+.check-badge{
+    position:absolute;
+    top:10px;
+    right:10px;
+    background:#667eea;
+    color:white;
+    font-size:14px;
+    padding:4px 8px;
+    border-radius:50%;
+    display:none;
+}
+
+.active-template .check-badge{
+    display:block;
+}
+
+/* New styles for dynamic experience */
+.experience-item {
+    background: #f8f9fa;
+    padding: 15px;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    border-left: 3px solid #667eea;
+}
+
+.remove-experience {
+    color: #dc3545;
+    cursor: pointer;
+    font-size: 12px;
+    margin-top: 10px;
+    display: inline-block;
+}
+
+.remove-experience:hover {
+    text-decoration: underline;
+}
+
+.btn-add-experience {
+    background: #6c757d;
+    color: white;
+    border: none;
+    padding: 8px 15px;
+    border-radius: 5px;
+    font-size: 14px;
+    cursor: pointer;
+    margin-bottom: 15px;
+}
+
+.btn-add-experience:hover {
+    background: #5a6268;
+}
+
+/* Experience counter badge */
+.experience-counter {
+    background: #667eea;
+    color: white;
+    padding: 2px 8px;
+    border-radius: 12px;
+    font-size: 12px;
+    margin-left: 10px;
+}
+h1{
+    padding: 20px 0;
+}
+</style>
+</head>
+
+<body>
+
+<!-- Header -->
+<section class="resume-header">
+    <div class="container">
+        
+        
+        <h1 class="fw-bold">AI Resume Builder</h1>
+        <p class="lead">Create your professional resume in minutes.</p>
+         <!-- Include Navbar -->
+    {% include 'navbar.html' %}
+   
+</section>
+
+<section class="py-5">
+<div class="container">
+<div class="row">
+
+<!-- ================= FORM SECTION ================= -->
+<div class="col-md-6">
+<div class="card resume-card shadow p-4">
+
+   
+
+
+<h4 class="mb-3 text-primary">Enter Your Details</h4>
+
+<form method="POST" action="{{ url_for('user.resume') }}" enctype="multipart/form-data" id="resumeForm">
+
+<!-- Hidden Template Field -->
+<input type="hidden" name="selected_template" id="selectedTemplate" value="template1">
+
+<!-- Personal Info -->
+<div class="mb-3">
+<label class="form-label">Full Name</label>
+<input type="text" class="form-control" name="name" value="{{ data.name or '' }}" required>
+</div>
+
+<div class="mb-3">
+<label class="form-label">Email</label>
+<input type="email" class="form-control" name="email" value="{{ data.email or '' }}" required>
+</div>
+
+<div class="mb-3">
+<label class="form-label">Phone</label>
+<input type="text" class="form-control" name="phone" value="{{ data.phone or '' }}">
+</div>
+
+<div class="mb-3">
+<label class="form-label">Location</label>
+<input type="text" class="form-control" name="location" value="{{ data.location or '' }}">
+</div>
+
+<div class="mb-3">
+<label class="form-label">Profile Photo</label>
+<input type="file" class="form-control" name="photo">
+</div>
+
+<hr>
+
+<!-- Professional -->
+<div class="mb-3">
+<label class="form-label">Profession Title</label>
+<input type="text" class="form-control" name="title" value="{{ data.title or '' }}">
+</div>
+
+<div class="mb-3">
+<label class="form-label">About Me</label>
+<textarea class="form-control" rows="3" name="about">{{ data.about or '' }}</textarea>
+</div>
+
+<hr>
+
+<!-- ===== MULTIPLE EXPERIENCE SECTION ===== -->
+<div class="mb-3">
+    <div class="d-flex justify-content-between align-items-center">
+        <label class="form-label fw-bold">Work Experience</label>
+        <button type="button" class="btn-add-experience" onclick="addExperience()">
+            + Add Another Experience
+        </button>
+    </div>
+    
+    <!-- Experience items container -->
+    <div id="experience-container">
+        <!-- First experience item (always present) -->
+        <div class="experience-item" id="experience-1">
+            <div class="mb-2">
+                <label class="form-label">Job Title</label>
+                <input type="text" class="form-control" name="job_title[]" value="{{ data.job_title or '' }}">
+            </div>
+            
+            <div class="mb-2">
+                <label class="form-label">Company</label>
+                <input type="text" class="form-control" name="company[]" value="{{ data.company or '' }}">
+            </div>
+            
+            <div class="row mb-2">
+                <div class="col-md-6">
+                    <label class="form-label">Start Date</label>
+                    <input type="text" class="form-control" name="start_date[]" placeholder="e.g., Jan 2020">
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">End Date</label>
+                    <input type="text" class="form-control" name="end_date[]" placeholder="e.g., Present">
+                </div>
+            </div>
+            
+            <div class="mb-2">
+                <label class="form-label">Job Duration (optional)</label>
+                <input type="text" class="form-control" name="job_duration[]" placeholder="e.g., 2 years" value="{{ data.job_duration or '' }}">
+            </div>
+            
+            <div class="mb-2">
+                <label class="form-label">Description</label>
+                <textarea class="form-control" rows="2" name="experience[]" placeholder="Describe your responsibilities and achievements">{{ data.experience or '' }}</textarea>
+            </div>
+            
+            <!-- Remove button (hidden for first item) -->
+            <a href="javascript:void(0)" class="remove-experience" id="remove-1" onclick="removeExperience(1)" style="display: none;">
+                ✕ Remove this experience
+            </a>
+        </div>
+    </div>
+</div>
+
+<hr>
+
+<div class="mb-3">
+<label class="form-label">Skills (comma separated)</label>
+<textarea class="form-control" rows="2" name="skills">{{ data.skills or '' }}</textarea>
+</div>
+
+<div class="mb-3">
+<label class="form-label">Education</label>
+<textarea class="form-control" rows="3" name="education">{{ data.education or '' }}</textarea>
+</div>
+
+<!-- Optional fields -->
+<div class="mb-3">
+<label class="form-label">Projects (optional)</label>
+<textarea class="form-control" rows="2" name="projects">{{ data.projects or '' }}</textarea>
+</div>
+
+<div class="mb-3">
+<label class="form-label">Interests (optional)</label>
+<textarea class="form-control" rows="2" name="interests">{{ data.interests or '' }}</textarea>
+</div>
+
+<div class="mb-3">
+<label class="form-label">GitHub/Portfolio (optional)</label>
+<input type="url" class="form-control" name="github" value="{{ data.github or '' }}">
+</div>
+
+<button type="submit" class="btn btn-warning text-white w-100">
+Save & Preview
+</button>
+
+</form>
+</div>
+</div>
+
+<!-- ================= PREVIEW SECTION ================= -->
+<div class="col-md-6">
+<div class="preview-box shadow">
+
+<h4 class="text-center text-primary">Resume Preview</h4>
+<hr>
+
+<p><strong>Name:</strong> <span id="preview-name">{{ data.name or 'Your Name' }}</span></p>
+<p><strong>Email:</strong> <span id="preview-email">{{ data.email or 'example@email.com' }}</span></p>
+<p><strong>Phone:</strong> <span id="preview-phone">{{ data.phone or '9876543210' }}</span></p>
+
+<h6 class="text-primary mt-3">Education</h6>
+<p id="preview-education">{{ data.education or 'Education details will appear here.' }}</p>
+
+<h6 class="text-primary mt-3">Skills</h6>
+<p id="preview-skills">{{ data.skills or 'Skills will appear here.' }}</p>
+
+<h6 class="text-primary mt-3">Work Experience</h6>
+<div id="preview-experience">
+    {% if data.job_title %}
+    <div class="mb-2">
+        <strong>{{ data.job_title }}</strong>
+        {% if data.job_duration %}
+        <span class="text-muted">({{ data.job_duration }})</span>
+        {% endif %}
+        <p class="small">{{ data.experience }}</p>
+    </div>
+    {% else %}
+    <p>Experience details will appear here.</p>
+    {% endif %}
+</div>
+
+</div>
+</div>
+
+</div>
+
+
+</div>
+</div>
+</div>
+</div>
+
+</div>
+</section>
+
+<footer class="bg-primary text-white text-center py-3">
+      <a class="navbar-brand fw-bold text-primary" href="{{ url_for('user.dashboard') }}">
+      AI Career Counselor<span class="text-warning">  & Resume Builder</span>
+    </a>
+</footer>
+
+<script>
+let experienceCount = 1;
+
+function selectTemplate(element, templateName){
+    // Remove active class from all
+    document.querySelectorAll(".template-card").forEach(card=>{
+        card.classList.remove("active-template");
+    });
+
+    // Add active to clicked
+    element.classList.add("active-template");
+
+    // Set hidden field
+    document.getElementById("selectedTemplate").value = templateName;
+}
+
+function addExperience() {
+    experienceCount++;
+    
+    const container = document.getElementById('experience-container');
+    const newExperience = document.createElement('div');
+    newExperience.className = 'experience-item';
+    newExperience.id = `experience-${experienceCount}`;
+    
+    newExperience.innerHTML = `
+        <div class="mb-2">
+            <label class="form-label">Job Title</label>
+            <input type="text" class="form-control" name="job_title[]" placeholder="e.g., Software Engineer">
+        </div>
+        
+        <div class="mb-2">
+            <label class="form-label">Company</label>
+            <input type="text" class="form-control" name="company[]" placeholder="e.g., Google">
+        </div>
+        
+        <div class="row mb-2">
+            <div class="col-md-6">
+                <label class="form-label">Start Date</label>
+                <input type="text" class="form-control" name="start_date[]" placeholder="e.g., Jan 2020">
+            </div>
+            <div class="col-md-6">
+                <label class="form-label">End Date</label>
+                <input type="text" class="form-control" name="end_date[]" placeholder="e.g., Present">
+            </div>
+        </div>
+        
+        <div class="mb-2">
+            <label class="form-label">Job Duration (optional)</label>
+            <input type="text" class="form-control" name="job_duration[]" placeholder="e.g., 2 years">
+        </div>
+        
+        <div class="mb-2">
+            <label class="form-label">Description</label>
+            <textarea class="form-control" rows="2" name="experience[]" placeholder="Describe your responsibilities and achievements"></textarea>
+        </div>
+        
+        <a href="javascript:void(0)" class="remove-experience" onclick="removeExperience(${experienceCount})">
+            ✕ Remove this experience
+        </a>
+    `;
+    
+    container.appendChild(newExperience);
+    
+    // Show remove button on first item if there's more than one
+    if (experienceCount > 1) {
+        document.getElementById('remove-1').style.display = 'inline-block';
+    }
+    
+    // Update live preview
+    updatePreview();
+}
+
+function removeExperience(id) {
+    if (experienceCount > 1) {
+        const element = document.getElementById(`experience-${id}`);
+        if (element) {
+            element.remove();
+            experienceCount--;
+            
+            // Hide remove button on first item if only one left
+            if (experienceCount === 1) {
+                document.getElementById('remove-1').style.display = 'none';
+            }
+            
+            // Renumber remaining items for consistency
+            renumberExperiences();
+            
+            // Update live preview
+            updatePreview();
+        }
+    }
+}
+
+function renumberExperiences() {
+    const items = document.querySelectorAll('.experience-item');
+    experienceCount = items.length;
+    
+    items.forEach((item, index) => {
+        const newId = index + 1;
+        item.id = `experience-${newId}`;
+        
+        // Update remove button onclick
+        const removeBtn = item.querySelector('.remove-experience');
+        if (removeBtn) {
+            removeBtn.id = `remove-${newId}`;
+            removeBtn.setAttribute('onclick', `removeExperience(${newId})`);
+        }
+    });
+}
+
+// Live preview update function
+function updatePreview() {
+    const name = document.querySelector('input[name="name"]').value;
+    const email = document.querySelector('input[name="email"]').value;
+    const phone = document.querySelector('input[name="phone"]').value;
+    const education = document.querySelector('textarea[name="education"]').value;
+    const skills = document.querySelector('textarea[name="skills"]').value;
+    
+    document.getElementById('preview-name').innerText = name || 'Your Name';
+    document.getElementById('preview-email').innerText = email || 'example@email.com';
+    document.getElementById('preview-phone').innerText = phone || '9876543210';
+    document.getElementById('preview-education').innerText = education || 'Education details will appear here.';
+    document.getElementById('preview-skills').innerText = skills || 'Skills will appear here.';
+    
+    // Update experience preview
+    const jobTitles = document.querySelectorAll('input[name="job_title[]"]');
+    const companies = document.querySelectorAll('input[name="company[]"]');
+    const durations = document.querySelectorAll('input[name="job_duration[]"]');
+    const descriptions = document.querySelectorAll('textarea[name="experience[]"]');
+    
+    let experienceHtml = '';
+    
+    for (let i = 0; i < jobTitles.length; i++) {
+        const jobTitle = jobTitles[i].value;
+        const company = companies[i]?.value || '';
+        const duration = durations[i]?.value || '';
+        const description = descriptions[i]?.value || '';
+        
+        if (jobTitle || description) {
+            experienceHtml += `
+                <div class="mb-3">
+                    <strong>${jobTitle || 'Position'}</strong>
+                    ${company ? `<span class="text-muted"> at ${company}</span>` : ''}
+                    ${duration ? `<br><small class="text-muted">${duration}</small>` : ''}
+                    <p class="small mt-1">${description || 'No description provided.'}</p>
+                </div>
+            `;
+        }
+    }
+    
+    if (experienceHtml) {
+        document.getElementById('preview-experience').innerHTML = experienceHtml;
+    } else {
+        document.getElementById('preview-experience').innerHTML = '<p>Experience details will appear here.</p>';
+    }
+}
+
+// Add input event listeners for live preview
+document.addEventListener('input', function(e) {
+    if (e.target.matches('input, textarea')) {
+        updatePreview();
+    }
+});
+
+// Initialize preview on page load
+document.addEventListener('DOMContentLoaded', function() {
+    updatePreview();
+});
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

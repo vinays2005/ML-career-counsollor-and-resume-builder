@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Career Counselor</title>
+
+
+
+
+
+    <style>
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            width: 75%;
+            margin: 40px auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 14px;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            text-align: center;
+            color: #2c3e50;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        h2 {
+            background: #2c3e50;
+            color: white;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 30px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        label {
+            font-weight: 500;
+            color: #333;
+        }
+
+        input[type=range] {
+            width: 100%;
+            margin-top: 8px;
+        }
+
+        select {
+            width: 100%;
+            padding: 8px;
+            margin-top: 6px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            margin-top: 40px;
+            padding: 14px;
+            background: #27ae60;
+            color: white;
+            border: none;
+            width: 100%;
+            font-size: 18px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #219150;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+            .container {
+                width: 90%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+
+
+<div class="container">
+
+    <h1>AI-Based Career Counselor</h1>
+    <!-- Back Button -->
+<div style="margin-bottom:20px;">
+    <a href="{{ url_for('user.dashboard') }}" 
+       style="
+            display:inline-block;
+            padding:8px 15px;
+            background:#2c3e50;
+            color:white;
+            text-decoration:none;
+            border-radius:6px;
+            font-size:14px;
+       ">
+        ← Back
+    </a>
+</div>
+    <p class="subtitle">
+        Use sliders to rate your skills (0 = Low, 5 = High)
+    </p>
+
+    
+
+    <!-- ✅ IMPORTANT CHANGE HERE -->
+    <form action="{{ url_for('career.predict') }}" method="post">
+
+          <!-- TECHNICAL SKILLS -->
+        <h2>Technical & Domain Skills (0–5)</h2>
+        <div class="grid">
+
+            <div>
+                <label>Database Fundamentals: <strong><span id="db">0</span></strong></label>
+                <input type="range" name="Database Fundamentals" min="0" max="5" value="0"
+                       oninput="db.innerText=this.value">
+            </div>
+
+            <div>
+                <label>Computer Architecture: <strong><span id="ca">0</span></strong></label>
+                <input type="range" name="Computer Architecture" min="0" max="5" value="0"
+                       oninput="ca.innerText=this.value">
+            </div>
+
+            <div>
+                <label>Distributed Computing Systems: <strong><span id="dcs">0</span></strong></label>
+                <input type="range" name="Distributed Computing Systems" min="0" max="5" value="0"
+                       oninput="dcs.innerText=this.value">
+            </div>
+
+            <div>
+                <label>Cyber Security: <strong><span id="cs">0</span></strong></label>
+                <input type="range" name="Cyber Security" min="0" max="5" value="0"
+                       oninput="cs.innerText=this.value">
+            </div>
+
+            <div>
+                <label>Networking: <strong><span id="net">0</span></strong></label>
+                <input type="range" name="Networking" min="0" max="5" value="0"
+                       oninput="net.innerText=this.value">
+            </div>
+
+            <div>
+                <label>Software Development: <strong><span id="sd">0</span></strong></label>
+                <input type="range" name="Software Development" min="0" max="5" value="0"
+                       oninput="sd.innerText=this.value">
+            </div>
+
+            <div>
+                <label>Programming Skills: <strong><span id="ps">0</span></strong></label>
+                <input type="range" name="Programming Skills" min="0" max="5" value="0"
+                       oninput="ps.innerText=this.value">
+            </div>
+
+            <div>
+                <label>Project Management: <strong><span id="pm">0</span></strong></label>
+                <input type="range" name="Project Management" min="0" max="5" value="0"
+                       oninput="pm.innerText=this.value">
+            </div>
+
+            <!-- ✅ ADDED FIX -->
+            <div>
+                <label>Computer Forensics Fundamentals:
+                    <strong><span id="cff">0</span></strong>
+                </label>
+                <input type="range"
+                       name="Computer Forensics Fundamentals"
+                       min="0" max="5" value="0"
+                       oninput="cff.innerText=this.value">
+            </div>
+
+            <div>
+                <label>Technical Communication: <strong><span id="tc">0</span></strong></label>
+                <input type="range" name="Technical Communication" min="0" max="5" value="0"
+                       oninput="tc.innerText=this.value">
+            </div>
+
+            <div>
+                <label>AI ML: <strong><span id="ai">0</span></strong></label>
+                <input type="range" name="AI ML" min="0" max="5" value="0"
+                       oninput="ai.innerText=this.value">
+            </div>
+
+            <div>
+                <label>Software Engineering: <strong><span id="se">0</span></strong></label>
+                <input type="range" name="Software Engineering" min="0" max="5" value="0"
+                       oninput="se.innerText=this.value">
+            </div>
+
+            <div>
+                <label>Business Analysis: <strong><span id="ba">0</span></strong></label>
+                <input type="range" name="Business Analysis" min="0" max="5" value="0"
+                       oninput="ba.innerText=this.value">
+            </div>
+
+            <div>
+                <label>Communication skills: <strong><span id="comm">0</span></strong></label>
+                <input type="range" name="Communication skills" min="0" max="5" value="0"
+                       oninput="comm.innerText=this.value">
+            </div>
+
+            <div>
+                <label>Data Science: <strong><span id="ds">0</span></strong></label>
+                <input type="range" name="Data Science" min="0" max="5" value="0"
+                       oninput="ds.innerText=this.value">
+            </div>
+
+            <div>
+                <label>Troubleshooting skills: <strong><span id="ts">0</span></strong></label>
+                <input type="range" name="Troubleshooting skills" min="0" max="5" value="0"
+                       oninput="ts.innerText=this.value">
+            </div>
+
+            <div>
+                <label>Graphics Designing: <strong><span id="gd">0</span></strong></label>
+                <input type="range" name="Graphics Designing" min="0" max="5" value="0"
+                       oninput="gd.innerText=this.value">
+            </div>
+
+        </div>
+
+       <!-- PERSONALITY TRAITS -->
+        <h2>Personality Traits (Yes / No)</h2>
+        <div class="grid">
+
+            <div>
+                <label>Do you enjoy learning new things and exploring new ideas?</label>
+                <select name="Openness">
+                    <option value="1">Yes</option>
+                    <option value="0">No</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Are you organized, responsible, and disciplined in your work?</label>
+                <select name="Conscientousness">
+                    <option value="1">Yes</option>
+                    <option value="0">No</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Do you feel confident communicating and interacting with people?</label>
+                <select name="Extraversion">
+                    <option value="1">Yes</option>
+                    <option value="0">No</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Do you prefer teamwork and cooperating with others?</label>
+                <select name="Agreeableness">
+                    <option value="1">Yes</option>
+                    <option value="0">No</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Do your emotions strongly influence your decisions?</label>
+                <select name="Emotional_Range">
+                    <option value="1">Yes</option>
+                    <option value="0">No</option>
+                </select>
+            </div>
+
+        </div>
+
+        <!-- WORK VALUES -->
+        <h2>Work Values (Yes / No)</h2>
+        <div class="grid">
+
+            <div>
+                <label>Do you enjoy jobs that involve regular discussions and meetings?</label>
+                <select name="Conversation">
+                    <option value="1">Yes</option>
+                    <option value="0">No</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Are you comfortable adapting to change and new environments?</label>
+                <select name="Openness to Change">
+                    <option value="1">Yes</option>
+                    <option value="0">No</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Do you prefer work that gives enjoyment and satisfaction?</label>
+                <select name="Hedonism">
+                    <option value="1">Yes</option>
+                    <option value="0">No</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Do you aim for personal growth, success, and recognition?</label>
+                <select name="Self-enhancement">
+                    <option value="1">Yes</option>
+                    <option value="0">No</option>
+                </select>
+            </div>
+
+            <div>
+                <label>Do you like contributing to society and helping others?</label>
+                <select name="Self-transcendence">
+                    <option value="1">Yes</option>
+                    <option value="0">No</option>
+                </select>
+            </div>
+
+        </div>
+
+
+
+        <button type="submit">Predict Career 🚀</button>
+
+    </form>
+
+</div>
+
+</body>
+</html>

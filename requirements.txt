@@ -1,0 +1,11 @@
+Flask==2.3.3
+Werkzeug==2.3.7
+numpy==1.24.3
+pandas==1.5.3
+scikit-learn==1.2.2
+joblib==1.2.0
+Pillow==10.1.0
+flask-weasyprint==1.0.0
+pytesseract==0.3.10
+pdf2image==1.16.3
+opencv-python==4.8.1.78

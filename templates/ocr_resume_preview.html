@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OCR Resume Preview - AI Career Counselor</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Dashboard CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #f4f6fb;
+            padding-top: 80px;
+        }
+        
+        .preview-container {
+            max-width: 1000px;
+            margin: 20px auto 50px;
+            padding: 20px;
+        }
+        
+        .back-button-container {
+            margin-bottom: 20px;
+        }
+        
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: linear-gradient(135deg, #6c757d, #495057);
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+        
+        .back-btn:hover {
+            background: linear-gradient(135deg, #5a6268, #343a40);
+            transform: translateX(-5px);
+            color: white;
+        }
+        
+        .badge-ocr {
+            background: #28a745;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+        
+        .resume-frame {
+            width: 100%;
+            height: 800px;
+            border: none;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+            background: white;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+        
+        .btn-action {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-download {
+            background: #28a745;
+            color: white;
+        }
+        
+        .btn-save {
+            background: #007bff;
+            color: white;
+        }
+        
+        .btn-edit {
+            background: #ffc107;
+            color: #333;
+        }
+        
+        .btn-action:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }
+        
+        .template-badge {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            background: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            z-index: 1000;
+        }
+        
+        .info-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .info-item {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 8px;
+        }
+        
+        .info-label {
+            font-size: 0.8rem;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .info-value {
+            font-weight: 600;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    {% include 'navbar.html' %}
+    
+    <div class="preview-container">
+        <div class="back-button-container">
+            <a href="{{ url_for('ocr.build_from_ocr') }}" class="back-btn">
+                <i class="fas fa-arrow-left"></i>
+                Back to Editor
+            </a>
+        </div>
+        
+        <div class="text-center">
+            <span class="badge-ocr">
+                <i class="fas fa-check-circle me-1"></i>
+                OCR Generated Resume
+            </span>
+            <h1 class="mb-4">Your Resume Preview</h1>
+        </div>
+        
+        <!-- Action Buttons -->
+        <div class="action-buttons">
+            <button class="btn-action btn-download" onclick="downloadResume()">
+                <i class="fas fa-download"></i>
+                Download HTML
+            </button>
+            
+            <button class="btn-action btn-save" onclick="saveResume()">
+                <i class="fas fa-save"></i>
+                Save to My Resumes
+            </button>
+            
+            <button class="btn-action btn-edit" onclick="editResume()">
+                <i class="fas fa-edit"></i>
+                Edit Information
+            </button>
+        </div>
+        
+        <!-- Resume Preview -->
+        <iframe srcdoc="{{ resume_html|safe }}" class="resume-frame" id="resumeFrame" title="Resume Preview"></iframe>
+        
+        <!-- Extracted Data Summary -->
+        <div class="info-card">
+            <h5 class="text-primary mb-3">
+                <i class="fas fa-info-circle me-2"></i>
+                Extracted Information Summary
+            </h5>
+            
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-label">Name</div>
+                    <div class="info-value">{{ data.personal_info.name if data and data.personal_info else 'Not provided' }}</div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-label">Email</div>
+                    <div class="info-value">{{ data.personal_info.email if data and data.personal_info else 'Not provided' }}</div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-label">Phone</div>
+                    <div class="info-value">{{ data.personal_info.phone if data and data.personal_info else 'Not provided' }}</div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-label">Location</div>
+                    <div class="info-value">{{ data.personal_info.location if data and data.personal_info else 'Not provided' }}</div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-label">Skills</div>
+                    <div class="info-value">{{ data.skills|length if data and data.skills else 0 }} skills</div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-label">Experience</div>
+                    <div class="info-value">{{ data.experience|length if data and data.experience else 0 }} entries</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="template-badge">
+            <i class="fas fa-palette me-2 text-primary"></i>
+            Template: <strong>{{ template|replace('template', '') if template else '1' }}</strong>
+        </div>
+        
+        <div class="text-center mt-4">
+            <a href="{{ url_for('user.dashboard') }}" class="text-decoration-none text-muted">
+                <i class="fas fa-arrow-left me-1"></i>
+                Return to Dashboard
+            </a>
+        </div>
+    </div>
+    
+    <script>
+        function downloadResume() {
+            const iframe = document.getElementById('resumeFrame');
+            const html = iframe.srcdoc;
+            
+            const blob = new Blob([html], { type: 'text/html' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'ocr_resume_{{ template }}.html';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+            
+            // Show success message
+            alert('✅ Resume downloaded successfully!');
+        }
+        
+        function saveResume() {
+            const data = {{ data|tojson|safe }};
+            const html = document.getElementById('resumeFrame').srcdoc;
+            
+            // Show loading state
+            const btn = event.target;
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+            btn.disabled = true;
+            
+            fetch('{{ url_for("ocr.save_ocr_resume_data") }}', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    ...data,
+                    resume_html: html,
+                    template: '{{ template }}'
+                })
+            })
+            .then(response => response.json())
+            .then(result => {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                
+                if (result.success) {
+                    alert('✅ Resume saved successfully to your OCR resumes collection!');
+                } else {
+                    alert('❌ Error saving resume: ' + (result.message || 'Unknown error'));
+                }
+            })
+            .catch(error => {
+                btn.innerHTML = originalText;
+                btn.disabled = false;
+                alert('❌ Error: ' + error.message);
+            });
+        }
+        
+        function editResume() {
+            window.location.href = '{{ url_for("ocr.build_from_ocr") }}';
+        }
+    </script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

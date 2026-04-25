@@ -1,0 +1,504 @@
+<!-- FONTS -->
+<link href='https://fonts.googleapis.com/css?family=Open+Sans:300,400,600' rel='stylesheet' type='text/css'>
+<link href='https://fonts.googleapis.com/css?family=Raleway:100' rel='stylesheet' type='text/css'>
+<link href='https://fonts.googleapis.com/css?family=Montserrat' rel='stylesheet' type='text/css'>
+
+<!-- Floating buttons for actions -->
+<div style="position: fixed; top: 20px; right: 20px; z-index: 1000; display: flex; gap: 10px;">
+
+    <!-- Back Button -->
+    <a href="{{ url_for('user.back_to_resumes') }}" 
+       class="btn btn-secondary"
+       style="background: #6c757d; color: white; padding: 10px 15px; text-decoration: none; border-radius: 5px; font-weight: bold;">
+        ← Back to Resume Builder
+    </a>
+
+    <!-- PDF Download Button -->
+    <a href="{{ url_for('user.download_pdf', resume_id=resume.id, template='template5') }}" 
+       class="btn btn-danger"
+       style="background: #dc3545; color: white; padding: 10px 15px; text-decoration: none; border-radius: 5px; font-weight: bold;">
+        📥 Download PDF
+    </a>
+
+    <!-- Template Switcher -->
+<a href="{{ url_for('user.preview', resume_id=resume.id, template='template1') }}"
+       class="btn btn-outline-dark"
+       style="background: #f8f9fa; color: #333; padding: 10px 15px; text-decoration: none; border-radius: 5px; border: 1px solid #ddd;">
+        T1
+    </a>
+    <a href="{{ url_for('user.preview', resume_id=resume.id, template='template2') }}"
+       class="btn btn-outline-dark"
+       style="background: #f8f9fa; color: #333; padding: 10px 15px; text-decoration: none; border-radius: 5px; border: 1px solid #ddd;">
+        T2
+    </a>
+    <a href="{{ url_for('user.preview', resume_id=resume.id, template='template3') }}"
+       class="btn btn-outline-dark"
+       style="background: #f8f9fa; color: #333; padding: 10px 15px; text-decoration: none; border-radius: 5px; border: 1px solid #ddd;">
+        T3
+    </a>
+    <a href="{{ url_for('user.preview', resume_id=resume.id, template='template4') }}"
+       class="btn btn-outline-dark"
+       style="background: #f8f9fa; color: #333; padding: 10px 15px; text-decoration: none; border-radius: 5px; border: 1px solid #ddd;">
+        T4
+    </a>
+    <a href="{{ url_for('user.preview', resume_id=resume.id, template='template5') }}"
+       class="btn btn-outline-dark"
+       style="background: #f8f9fa; color: #333; padding: 10px 15px; text-decoration: none; border-radius: 5px; border: 1px solid #ddd;">
+        T5
+    </a>
+    <a href="{{ url_for('user.preview', resume_id=resume.id, template='template6') }}"
+       class="btn btn-outline-dark"
+       style="background: #f8f9fa; color: #333; padding: 10px 15px; text-decoration: none; border-radius: 5px; border: 1px solid #ddd;">
+        T6
+    </a>
+    <a href="{{ url_for('user.preview', resume_id=resume.id, template='template7') }}"
+       class="btn btn-outline-dark"
+       style="background: #f8f9fa; color: #333; padding: 10px 15px; text-decoration: none; border-radius: 5px; border: 1px solid #ddd;">
+        T7
+    </a>
+
+</div>
+
+<!-- PDF-specific styles -->
+{% if for_pdf %}
+<style>
+    /* Remove fixed positioning for PDF */
+    div[style*="position: fixed"] {
+        display: none !important;
+    }
+</style>
+{% endif %}
+
+<!-- Template 5 Resume Content -->
+<div class="rela-block page">
+    <div class="rela-block top-bar">
+        <div class="caps name"><div class="abs-center">{{ resume.name }}</div></div>
+    </div>
+    <div class="side-bar">
+        <div class="mugshot">
+            <div class="logo">
+                <svg viewbox="0 0 80 80" class="rela-block logo-svg">
+                    <path d="M 10 10 L 52 10 L 72 30 L 72 70 L 30 70 L 10 50 Z" stroke-width="2.5" fill="none"/>
+                </svg>
+                <p class="logo-text">
+                    {% if resume.name %}
+                        {{ resume.name[:2].lower() }}
+                    {% else %}
+                        kj
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+        <p>{{ resume.location or '123 My Place Drive' }}</p>
+        <p>{{ resume.location or 'Astoria, New York 11105' }}</p>
+        <p>{{ resume.phone or '1-800-CALLPLZ' }}</p>
+        <p>{{ resume.email or 'emailsareforsquares@gmail.com' }}</p><br>
+        
+        <p class="rela-block caps side-header">Expertise</p>
+        {% if resume.skills %}
+            {% for skill in resume.skills.split(',') %}
+                <p class="rela-block list-thing">{{ skill.strip() }}</p>
+            {% endfor %}
+        {% else %}
+            <p class="rela-block list-thing">HTML</p>
+            <p class="rela-block list-thing">CSS</p>
+            <p class="rela-block list-thing">JavaScript</p>
+        {% endif %}
+        
+        <p class="rela-block caps side-header">Education</p>
+        {% if resume.education %}
+            <p class="rela-block list-thing">{{ resume.education }}</p>
+        {% else %}
+            <p class="rela-block list-thing">Advanced potion making</p>
+            <p class="rela-block list-thing">Degree in popping and locking</p>
+        {% endif %}
+        
+        {% if resume.interests %}
+        <p class="rela-block caps side-header">Interests</p>
+        {% for interest in resume.interests.split(',') %}
+            <p class="rela-block list-thing">{{ interest.strip() }}</p>
+        {% endfor %}
+        {% endif %}
+    </div>
+    
+    <div class="rela-block content-container">
+        <h2 class="rela-block caps title">{{ resume.title or 'Jr Front-End Developer' }}</h2>
+        <div class="rela-block separator"></div>
+        
+        <div class="rela-block caps greyed">Profile</div>
+        <p class="long-margin">{{ resume.about or 'Retro DIY quinoa, mixtape williamsburg master cleanse bushwick tumblr chillwave dreamcatcher hella wolf paleo. Knausgaard semiotics truffaut cornhole hoodie, YOLO meggings gochujang tofu.' }}</p>
+        
+        <div class="rela-block caps greyed">Experience</div>
+
+        <!-- Multiple experiences loop -->
+        {% if resume.experiences %}
+            {% for exp in resume.experiences %}
+                <h3>{{ exp.job_title or 'Job #' + loop.index|string }}</h3>
+                <p class="light">
+                    {% if exp.company %}
+                        {{ exp.company }}
+                    {% endif %}
+                    {% if exp.start_date or exp.end_date %}
+                        | {{ exp.start_date }} - {{ exp.end_date }}
+                    {% endif %}
+                </p>
+                <p class="justified">{{ exp.description or 'Experience description goes here.' }}</p>
+            {% endfor %}
+        {% else %}
+            <!-- Fallback to single experience -->
+            <h3>{{ resume.job_title or 'Job #1' }}</h3>
+            <p class="light">
+                {% if resume.job_duration %}
+                    {{ resume.job_duration }}
+                {% endif %}
+            </p>
+            <p class="justified">{{ resume.experience or 'Experience description goes here.' }}</p>
+        {% endif %}
+        
+        {% if resume.projects %}
+        <div class="rela-block caps greyed">Projects</div>
+        <p class="justified">{{ resume.projects }}</p>
+        {% endif %}
+        
+        {% if resume.github %}
+        <p class="rela-block">
+            <strong>GitHub:</strong> <a href="{{ resume.github }}" target="_blank">{{ resume.github }}</a>
+        </p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Template 5 Styles -->
+<style>
+/* MIXINS - converted from Stylus to CSS */
+.rela-block {
+    display: block;
+    position: relative;
+    margin: auto;
+}
+
+.rela-inline {
+    display: inline-block;
+    position: relative;
+    margin: auto;
+}
+
+.floated {
+    display: inline-block;
+    position: relative;
+    margin: auto;
+    float: none;
+    /* float: left; this is set to none as value is not accepted */
+}
+
+.abs-center {
+    position: absolute;
+    margin: auto;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    width: 88%;
+}
+
+/* GENERAL FONTS AND CLASSES AND SETUP STUFF */
+* {
+    box-sizing: border-box;
+    transition: 0.35s ease;
+}
+
+/* --- PAGE STYLINGS --- */
+body {
+    font-family: 'Open Sans', sans-serif;
+    font-size: 18px;
+    letter-spacing: 0px;
+    font-weight: 400;
+    line-height: 28px;
+    background: url('http://kingofwallpapers.com/leaves/leaves-016.jpg') right no-repeat;
+    background-size: cover;
+    margin: 0;
+    padding: 0;
+}
+
+body:before {
+    content: "";
+    position: fixed;
+    margin: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background-color: rgba(255,255,255,0.92);
+}
+
+.caps {
+    text-transform: uppercase;
+}
+
+.justified {
+    text-align: justify;
+}
+
+p.light {
+    color: #777;
+}
+
+h2 {
+    font-family: 'Open Sans', sans-serif;
+    font-size: 30px;
+    letter-spacing: 5px;
+    font-weight: 600;
+    line-height: 40px;
+    color: black;
+}
+
+h3 {
+    font-family: 'Open Sans', sans-serif;
+    font-size: 21px;
+    letter-spacing: 1px;
+    font-weight: 600;
+    line-height: 28px;
+    color: black;
+    margin-bottom: 5px;
+}
+
+.page {
+    width: 90%;
+    max-width: 1200px;
+    margin: 80px auto;
+    background-color: white;
+    box-shadow: 6px 10px 28px 0px rgba(0,0,0,0.4);
+    position: relative;
+}
+
+.top-bar {
+    height: 220px;
+    background-color: #848484;
+    color: white;
+    position: relative;
+}
+
+.name {
+    position: absolute;
+    margin: auto;
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: calc(350px + 5%);
+    height: 120px;
+    text-align: center;
+    font-family: 'Raleway', sans-serif;
+    font-size: 58px;
+    letter-spacing: 8px;
+    font-weight: 100;
+    line-height: 60px;
+}
+
+.name div {
+    width: 94%;
+}
+
+.side-bar {
+    position: absolute;
+    margin: auto;
+    top: 60px;
+    right: auto;
+    bottom: auto;
+    left: 5%;
+    width: 350px;
+    background-color: #F7E0C1;
+    padding: 320px 30px 50px;
+}
+
+.mugshot {
+    position: absolute;
+    margin: auto;
+    top: 50px;
+    right: auto;
+    bottom: auto;
+    left: 70px;
+    height: 210px;
+    width: 210px;
+}
+
+.mugshot .logo {
+    margin: -23px;
+}
+
+.logo {
+    --mid-size: 250px;
+    position: absolute;
+    margin: 0;
+    top: 0;
+    right: auto;
+    bottom: auto;
+    left: 0;
+    z-index: 100;
+    color: black;
+    height: var(--mid-size);
+    width: var(--mid-size);
+}
+
+.logo .logo-svg {
+    height: 100%;
+    width: 100%;
+    stroke: black;
+    cursor: pointer;
+}
+
+.logo .logo-text {
+    position: absolute;
+    margin: auto;
+    top: 58%;
+    right: 16%;
+    cursor: pointer;
+    font-family: "Montserrat", sans-serif;
+    font-size: calc(var(--mid-size)/5 + var(--mid-size)/50);
+    font-weight: 400;
+    line-height: calc(var(--mid-size)/5 + var(--mid-size)/30);
+}
+
+.social {
+    padding-left: 60px;
+    margin-bottom: 20px;
+    cursor: pointer;
+    position: relative;
+}
+
+.social:before {
+    content: "";
+    position: absolute;
+    margin: auto;
+    top: -4px;
+    right: auto;
+    bottom: auto;
+    left: 10px;
+    height: 35px;
+    width: 35px;
+    background-size: cover !important;
+}
+
+.social.twitter:before {
+    background: url('https://cdn3.iconfinder.com/data/icons/social-media-2026/60/Socialmedia_icons_Twitter-07-128.png') center no-repeat;
+}
+
+.social.pinterest:before {
+    background: url('https://cdn3.iconfinder.com/data/icons/social-media-2026/60/Socialmedia_icons_Pinterest-23-128.png') center no-repeat;
+}
+
+.social.linked-in:before {
+    background: url('https://cdn3.iconfinder.com/data/icons/social-media-2026/60/Socialmedia_icons_LinkedIn-128.png') center no-repeat;
+}
+
+.side-header {
+    font-family: 'Open Sans', sans-serif;
+    font-size: 18px;
+    letter-spacing: 4px;
+    font-weight: 600;
+    line-height: 28px;
+    margin: 60px auto 10px;
+    padding-bottom: 5px;
+    border-bottom: 1px solid #888;
+}
+
+.list-thing {
+    padding-left: 25px;
+    margin-bottom: 10px;
+}
+
+.content-container {
+    margin-right: 0;
+    width: calc(95% - 350px);
+    padding: 25px 40px 50px;
+    float: right;
+}
+
+.content-container > * {
+    margin: 0 auto 25px;
+}
+
+.content-container > h3 {
+    margin: 0 auto 5px;
+}
+
+.content-container > p.long-margin {
+    margin: 0 auto 50px;
+}
+
+.title {
+    width: 80%;
+    text-align: center;
+}
+
+.separator {
+    width: 240px;
+    height: 2px;
+    background-color: #999;
+    margin: 0 auto 25px;
+}
+
+.greyed {
+    background-color: #DDD;
+    width: 100%;
+    max-width: 580px;
+    text-align: center;
+    font-family: 'Open Sans', sans-serif;
+    font-size: 18px;
+    letter-spacing: 6px;
+    font-weight: 600;
+    line-height: 28px;
+    padding: 5px 0;
+    margin: 0 auto 25px;
+}
+
+@media screen and (max-width: 1150px) {
+    .name {
+        color: white;
+        font-family: 'Raleway', sans-serif;
+        font-size: 38px;
+        letter-spacing: 6px;
+        font-weight: 100;
+        line-height: 48px;
+        left: calc(300px + 5%);
+    }
+    
+    .side-bar {
+        width: 280px;
+        left: 3%;
+    }
+    
+    .content-container {
+        width: calc(97% - 280px);
+    }
+}
+
+@media screen and (max-width: 900px) {
+    .side-bar {
+        position: relative;
+        width: 100%;
+        left: 0;
+        top: 0;
+        padding: 30px;
+    }
+    
+    .mugshot {
+        position: relative;
+        left: 0;
+        top: 0;
+        margin: 0 auto 30px;
+    }
+    
+    .content-container {
+        width: 100%;
+        float: none;
+    }
+    
+    .name {
+        position: relative;
+        left: 0;
+        width: 100%;
+        height: auto;
+        padding: 20px;
+    }
+}
+</style>

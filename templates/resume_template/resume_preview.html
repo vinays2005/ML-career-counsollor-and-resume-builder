@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Resume Preview</title>
+
+  <!-- Fonts -->
+  <link href="https://maxcdn.bootstrapcdn.com/font-awesome/4.2.0/css/font-awesome.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Narrow&family=Julius+Sans+One&family=Open+Sans&family=Source+Sans+Pro&display=swap" rel="stylesheet">
+
+  <!-- Template CSS -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/template1.css') }}">
+</head>
+
+<body>
+
+{% if resume %}
+
+<page size="A4">
+  <div class="container">
+
+    <!-- LEFT PANEL -->
+    <div class="leftPanel">
+
+      {% if resume.photo %}
+      <img src="{{ url_for('static', filename='uploads/' + resume.photo) }}">
+      {% endif %}
+
+      <div class="details">
+
+        <div class="item">
+          <h2 class="white">CONTACT</h2>
+          <div class="smallText">
+            <p><i class="fa fa-phone contactIcon"></i> {{ resume.phone }}</p>
+            <p><i class="fa fa-envelope contactIcon"></i> {{ resume.email }}</p>
+            <p><i class="fa fa-map-marker contactIcon"></i> {{ resume.location }}</p>
+          </div>
+        </div>
+
+        <div class="item">
+          <h2 class="white">SKILLS</h2>
+          <div class="smallText">
+            {% for skill in resume.skills.split(',') %}
+            <div class="skill">
+              <span>{{ skill.strip() }}</span>
+            </div>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="item">
+          <h2 class="white">EDUCATION</h2>
+          <div class="smallText">
+            <p>{{ resume.education }}</p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- RIGHT PANEL -->
+    <div class="rightPanel">
+
+      <h1>{{ resume.name }}</h1>
+      <h3>{{ resume.title }}</h3>
+
+      <div>
+        <h2>ABOUT ME</h2>
+        <div class="smallText">
+          <p>{{ resume.about }}</p>
+        </div>
+      </div>
+
+      <div class="workExperience">
+        <h2>WORK EXPERIENCE</h2>
+        <ul>
+          <li>
+            <div class="jobPosition">
+              <span class="bolded">{{ resume.job_title }}</span>
+              <span>{{ resume.job_duration }}</span>
+            </div>
+            <div class="smallText">
+              <p>{{ resume.experience }}</p>
+            </div>
+          </li>
+        </ul>
+      </div>
+
+    </div>
+
+  </div>
+</page>
+
+{% endif %}
+
+</body>
+</html>

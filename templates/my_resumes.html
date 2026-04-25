@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My Resumes</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body { background: #f4f6fb; font-family: 'Poppins', sans-serif; }
+        .container { max-width: 1200px; margin: 50px auto; }
+        .resume-card { transition: 0.3s; }
+        .resume-card:hover { transform: translateY(-5px); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="mb-4">My Resumes</h1>
+        <a href="{{ url_for('user.resume') }}" class="btn btn-primary mb-4">Create New Resume</a>
+        
+        <div class="row">
+            {% for resume in resumes %}
+            <div class="col-md-4 mb-4">
+                <div class="card resume-card">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ resume.name }}</h5>
+                        <p class="card-text">{{ resume.title }}</p>
+                        <p class="text-muted small">Created: {{ resume.created_at }}</p>
+                        <a href="{{ url_for('user.preview', resume_id=resume.id, template='template1') }}" 
+                           class="btn btn-sm btn-outline-primary">View</a>
+                        <a href="{{ url_for('user.download_pdf', resume_id=resume.id, template='template1') }}" 
+                           class="btn btn-sm btn-outline-danger">PDF</a>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>

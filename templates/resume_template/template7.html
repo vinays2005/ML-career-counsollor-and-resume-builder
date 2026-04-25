@@ -1,0 +1,738 @@
+<!-- FONTS -->
+<link href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700,900" rel="stylesheet">
+<script defer src="https://use.fontawesome.com/releases/v5.1.1/js/all.js" integrity="sha384-BtvRZcyfv4r0x/phJt9Y9HhnN5ur1Z+kZbKVgzVBAlQZX4jvAuImlIz+bG7TS00a" crossorigin="anonymous"></script>
+
+<!-- Floating buttons for actions -->
+<div style="position: fixed; top: 20px; right: 20px; z-index: 1000; display: flex; gap: 10px;">
+
+    <!-- Back Button -->
+    <a href="{{ url_for('user.back_to_resumes') }}" 
+       class="btn btn-secondary"
+       style="background: #6c757d; color: white; padding: 10px 15px; text-decoration: none; border-radius: 5px; font-weight: bold;">
+        ← Back to Resume Builder
+    </a>
+
+    <!-- PDF Download Button -->
+    <a href="{{ url_for('user.download_pdf', resume_id=resume.id, template='template7') }}" 
+       class="btn btn-danger"
+       style="background: #dc3545; color: white; padding: 10px 15px; text-decoration: none; border-radius: 5px; font-weight: bold;">
+        📥 Download PDF
+    </a>
+
+    <!-- Template Switcher -->
+    <a href="{{ url_for('user.preview', resume_id=resume.id, template='template1') }}"
+       class="btn btn-outline-dark"
+       style="background: #f8f9fa; color: #333; padding: 10px 15px; text-decoration: none; border-radius: 5px; border: 1px solid #ddd;">
+        T1
+    </a>
+    <a href="{{ url_for('user.preview', resume_id=resume.id, template='template2') }}"
+       class="btn btn-outline-dark"
+       style="background: #f8f9fa; color: #333; padding: 10px 15px; text-decoration: none; border-radius: 5px; border: 1px solid #ddd;">
+        T2
+    </a>
+    <a href="{{ url_for('user.preview', resume_id=resume.id, template='template3') }}"
+       class="btn btn-outline-dark"
+       style="background: #f8f9fa; color: #333; padding: 10px 15px; text-decoration: none; border-radius: 5px; border: 1px solid #ddd;">
+        T3
+    </a>
+    <a href="{{ url_for('user.preview', resume_id=resume.id, template='template4') }}"
+       class="btn btn-outline-dark"
+       style="background: #f8f9fa; color: #333; padding: 10px 15px; text-decoration: none; border-radius: 5px; border: 1px solid #ddd;">
+        T4
+    </a>
+    <a href="{{ url_for('user.preview', resume_id=resume.id, template='template5') }}"
+       class="btn btn-outline-dark"
+       style="background: #f8f9fa; color: #333; padding: 10px 15px; text-decoration: none; border-radius: 5px; border: 1px solid #ddd;">
+        T5
+    </a>
+    <a href="{{ url_for('user.preview', resume_id=resume.id, template='template6') }}"
+       class="btn btn-outline-dark"
+       style="background: #f8f9fa; color: #333; padding: 10px 15px; text-decoration: none; border-radius: 5px; border: 1px solid #ddd;">
+        T6
+    </a>
+    <a href="{{ url_for('user.preview', resume_id=resume.id, template='template7') }}"
+       class="btn btn-outline-dark"
+       style="background: #f8f9fa; color: #333; padding: 10px 15px; text-decoration: none; border-radius: 5px; border: 1px solid #ddd;">
+        T7
+    </a>
+
+</div>
+
+<!-- PDF-specific styles -->
+{% if for_pdf %}
+<style>
+    /* Remove fixed positioning for PDF */
+    div[style*="position: fixed"] {
+        display: none !important;
+    }
+</style>
+{% endif %}
+
+<!-- Template 7 Resume Content -->
+<article class="resume-wrapper text-center position-relative">
+    <div class="resume-wrapper-inner mx-auto text-left bg-white shadow-lg">
+        <header class="resume-header pt-4 pt-md-0">
+            <div class="media flex-column flex-md-row">
+                <!-- Profile Picture -->
+                {% if resume.photo %}
+                <img class="mr-3 img-fluid picture mx-auto" src="{{ url_for('static', filename='uploads/' + resume.photo) }}" alt="Profile Photo" width="220" height="220">
+                {% else %}
+                <img class="mr-3 img-fluid picture mx-auto" src="https://i.ibb.co/V9w0tqm/image.jpg" alt="Profile Photo" width="220" height="220">
+                {% endif %}
+                
+                <div class="media-body p-4 d-flex flex-column flex-md-row mx-auto mx-lg-0">
+                    <div class="primary-info">
+                        <h1 class="name mt-0 mb-1 text-white text-uppercase text-uppercase">
+                            {% set name_parts = resume.name.split(' ') %}
+                            {% if name_parts|length > 1 %}
+                                {{ name_parts[0] }} {{ name_parts[1] }}
+                            {% else %}
+                                {{ resume.name or 'Стас Зверянов' }}
+                            {% endif %}
+                        </h1>
+                        <div class="title mb-3">{{ resume.title or 'Редактор' }}</div>
+                        <ul class="list-unstyled">
+                            <li class="mb-2">
+                                <a href="mailto:{{ resume.email or 'zveryanovstanis@gmail.com' }}">
+                                    <i class="far fa-envelope fa-fw mr-2" data-fa-transform="grow-3"></i>{{ resume.email or 'zveryanovstanis@gmail.com' }}
+                                </a>
+                            </li>
+                            <li>
+                                <a><i class="fas fa-mobile-alt fa-fw mr-2" data-fa-transform="grow-6"></i>{{ resume.phone or '+7 925 383 46 24' }}</a>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="secondary-info ml-md-auto mt-2">
+                        <ul class="resume-social list-unstyled">
+                            {% if resume.github %}
+                            <li class="mb-3">
+                                <a href="{{ resume.github }}">
+                                    <span class="fa-container text-center mr-2"><i class="fab fa-github fa-fw"></i></span>{{ resume.github.split('/')[-1] or 'github' }}
+                                </a>
+                            </li>
+                            {% endif %}
+                            {% if resume.linkedin %}
+                            <li class="mb-3">
+                                <a href="{{ resume.linkedin }}">
+                                    <span class="fa-container text-center mr-2"><i class="fab fa-linkedin fa-fw"></i></span>LinkedIn
+                                </a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <div class="resume-body p-5">
+            <!-- About Section -->
+            <section class="resume-section summary-section mb-5">
+                <h2 class="resume-section-title text-uppercase font-weight-bold pb-3 mb-3">About me</h2>
+                <div class="resume-section-content">
+                    <p class="mb-0">{{ resume.about or 'Магистрант Visual Studies, пишу и редактирую тексты. Занимаюсь академическими исследованиями.' }}</p>
+                </div>
+            </section>
+            
+            <div class="row">
+                <div class="col-lg-9">
+                    <!-- Work Experience Section -->
+                    <section class="resume-section experience-section mb-5">
+                        <h2 class="resume-section-title text-uppercase font-weight-bold pb-3 mb-3">Work Experience</h2>
+                        <div class="resume-section-content">
+                            <div class="resume-timeline position-relative">
+                                
+                                {% if resume.experiences %}
+                                    {% for exp in resume.experiences %}
+                                    <article class="resume-timeline-item position-relative pb-5">
+                                        <div class="resume-timeline-item-header mb-2">
+                                            <div class="d-flex flex-column flex-md-row">
+                                                <h3 class="resume-position-title font-weight-bold mb-1">{{ exp.job_title or 'Должность' }}</h3>
+                                                <div class="resume-company-name ml-auto">{{ exp.company or 'Компания' }}</div>
+                                            </div>
+                                            <div class="resume-position-time">
+                                                {% if exp.start_date or exp.end_date %}
+                                                    {{ exp.start_date or '' }} — {{ exp.end_date or 'настоящее время' }}
+                                                {% else %}
+                                                    {{ exp.job_duration or 'Период работы' }}
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <div class="resume-timeline-item-desc">
+                                            <p>{{ exp.description or 'Описание опыта работы.' }}</p>
+                                            {% if exp.achievements %}
+                                            <ul>
+                                                {% for achievement in exp.achievements.split(',') %}
+                                                <li>{{ achievement.strip() }}</li>
+                                                {% endfor %}
+                                            </ul>
+                                            {% endif %}
+                                        </div>
+                                    </article>
+                                    {% endfor %}
+                                {% elif resume.job_title %}
+                                    <!-- Fallback to single experience -->
+                                    <article class="resume-timeline-item position-relative pb-5">
+                                        <div class="resume-timeline-item-header mb-2">
+                                            <div class="d-flex flex-column flex-md-row">
+                                                <h3 class="resume-position-title font-weight-bold mb-1">{{ resume.job_title }}</h3>
+                                                <div class="resume-company-name ml-auto">{{ resume.location or 'Компания' }}</div>
+                                            </div>
+                                            <div class="resume-position-time">{{ resume.job_duration or 'Empoloymet period' }}</div>
+                                        </div>
+                                        <div class="resume-timeline-item-desc">
+                                            <p>{{ resume.experience or 'Work Experince.' }}</p>
+                                        </div>
+                                    </article>
+                                {% else %}
+                                    <p>Work experience not specified.</p>
+                                {% endif %}
+                                
+                            </div>
+                        </div>
+                    </section>
+                </div>
+                
+                <div class="col-lg-3">
+                    <!-- Skills Section -->
+                    {% if resume.skills %}
+                    <section class="resume-section skills-section mb-5">
+                        <h2 class="resume-section-title text-uppercase font-weight-bold pb-3 mb-3">Skills</h2>
+                        <div class="resume-section-content">
+                            <div class="resume-skill-item">
+                                <ul class="list-unstyled">
+                                    {% for skill in resume.skills.split(',') %}
+                                    <li class="mb-2">
+                                        <div class="resume-skill-name">{{ skill.strip() }}</div>
+                                        <div class="progress resume-progress">
+                                            <div class="progress-bar theme-progress-bar-dark" role="progressbar" style="width: 75%" aria-valuenow="75" aria-valuemin="0" aria-valuemax="100"></div>
+                                        </div>
+                                    </li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                    </section>
+                    {% endif %}
+                    
+                    <!-- Education Section -->
+                    {% if resume.education %}
+                    <section class="resume-section education-section mb-5">
+                        <h2 class="resume-section-title text-uppercase font-weight-bold pb-3 mb-3">Education</h2>
+                        <div class="resume-section-content">
+                            <ul class="list-unstyled">
+                                <li class="mb-2">
+                                    <div class="resume-degree font-weight-bold">{{ resume.education.split(',')[0] if ',' in resume.education else resume.education }}</div>
+                                    <div class="resume-degree-org">Higher Education</div>
+                                    <div class="resume-degree-time">2015 — 2019</div>
+                                </li>
+                            </ul>
+                        </div>
+                    </section>
+                    {% endif %}
+                    
+                    <!-- Interests Section -->
+                    {% if resume.interests %}
+                    <section class="resume-section interests-section mb-5">
+                        <h2 class="resume-section-title text-uppercase font-weight-bold pb-3 mb-3">Interests</h2>
+                        <div class="resume-section-content">
+                            <ul class="list-unstyled">
+                                {% for interest in resume.interests.split(',') %}
+                                <li class="mb-1">{{ interest.strip() }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </section>
+                    {% endif %}
+                    
+                    <!-- Projects Section -->
+                    {% if resume.projects %}
+                    <section class="resume-section projects-section mb-5">
+                        <h2 class="resume-section-title text-uppercase font-weight-bold pb-3 mb-3">Professional Experince</h2>
+                        <div class="resume-section-content">
+                            <p>{{ resume.projects }}</p>
+                        </div>
+                    </section>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</article>
+
+<!-- Template 7 Styles -->
+<style>
+:root {
+  --blue: #007bff;
+  --indigo: #6610f2;
+  --purple: #6f42c1;
+  --pink: #e83e8c;
+  --red: #dc3545;
+  --orange: #fd7e14;
+  --yellow: #ffc107;
+  --green: #28a745;
+  --teal: #20c997;
+  --cyan: #17a2b8;
+  --white: #fff;
+  --gray: #6c757d;
+  --gray-dark: #343a40;
+  --primary: #434E5E;
+  --secondary: #58677c;
+  --success: #28a745;
+  --info: #17a2b8;
+  --warning: #ffc107;
+  --danger: #dc3545;
+  --light: #f8f9fa;
+  --dark: #343a40;
+  --breakpoint-xs: 0;
+  --breakpoint-sm: 576px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 992px;
+  --breakpoint-xl: 1200px;
+  --font-family-sans-serif: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+  --font-family-monospace: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: sans-serif;
+  line-height: 1.15;
+  -webkit-text-size-adjust: 100%;
+  -ms-text-size-adjust: 100%;
+  -ms-overflow-style: scrollbar;
+  -webkit-tap-highlight-color: rgba(0, 0, 0, 0);
+}
+
+@-ms-viewport {
+  width: device-width;
+}
+
+article, aside, figcaption, figure, footer, header, hgroup, main, nav, section {
+  display: block;
+}
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+  color: #212529;
+  text-align: left;
+  background-color: #fff;
+}
+
+h1, h2, h3, h4, h5, h6 {
+  margin-top: 0;
+  margin-bottom: 0.5rem;
+}
+
+p {
+  margin-top: 0;
+  margin-bottom: 1rem;
+}
+
+a {
+  color: #2287C9;
+  text-decoration: underline;
+  background-color: transparent;
+  -webkit-text-decoration-skip: objects;
+}
+
+a:hover {
+  color: #339900;
+  text-decoration: underline;
+}
+
+a:not([href]):not([tabindex]) {
+  color: inherit;
+  text-decoration: none;
+}
+
+a:not([href]):not([tabindex]):hover, a:not([href]):not([tabindex]):focus {
+  color: inherit;
+  text-decoration: none;
+}
+
+a:not([href]):not([tabindex]):focus {
+  outline: 0;
+}
+
+img {
+  vertical-align: middle;
+  border-style: none;
+}
+
+svg:not(:root) {
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+/* Bootstrap Grid */
+.container {
+  width: 100%;
+  padding-right: 15px;
+  padding-left: 15px;
+  margin-right: auto;
+  margin-left: auto;
+}
+
+@media (min-width: 576px) {
+  .container {
+    max-width: 540px;
+  }
+}
+
+@media (min-width: 768px) {
+  .container {
+    max-width: 720px;
+  }
+}
+
+@media (min-width: 992px) {
+  .container {
+    max-width: 960px;
+  }
+}
+
+@media (min-width: 1200px) {
+  .container {
+    max-width: 1140px;
+  }
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  margin-right: -15px;
+  margin-left: -15px;
+}
+
+.col-lg-3, .col-lg-9 {
+  position: relative;
+  width: 100%;
+  min-height: 1px;
+  padding-right: 15px;
+  padding-left: 15px;
+}
+
+@media (min-width: 992px) {
+  .col-lg-3 {
+    flex: 0 0 25%;
+    max-width: 25%;
+  }
+  .col-lg-9 {
+    flex: 0 0 75%;
+    max-width: 75%;
+  }
+}
+
+/* Utility Classes */
+.text-left {
+  text-align: left !important;
+}
+
+.text-center {
+  text-align: center !important;
+}
+
+.text-uppercase {
+  text-transform: uppercase !important;
+}
+
+.font-weight-bold {
+  font-weight: 700 !important;
+}
+
+.mb-0 {
+  margin-bottom: 0 !important;
+}
+
+.mb-1 {
+  margin-bottom: 0.25rem !important;
+}
+
+.mb-2 {
+  margin-bottom: 0.5rem !important;
+}
+
+.mb-3 {
+  margin-bottom: 1rem !important;
+}
+
+.mb-4 {
+  margin-bottom: 1.5rem !important;
+}
+
+.mb-5 {
+  margin-bottom: 3rem !important;
+}
+
+.mt-2 {
+  margin-top: 0.5rem !important;
+}
+
+.mr-2 {
+  margin-right: 0.5rem !important;
+}
+
+.mr-3 {
+  margin-right: 1rem !important;
+}
+
+.ml-auto {
+  margin-left: auto !important;
+}
+
+.mx-auto {
+  margin-right: auto !important;
+  margin-left: auto !important;
+}
+
+.p-4 {
+  padding: 1.5rem !important;
+}
+
+.p-5 {
+  padding: 3rem !important;
+}
+
+.pb-3 {
+  padding-bottom: 1rem !important;
+}
+
+.pb-5 {
+  padding-bottom: 3rem !important;
+}
+
+.pt-4 {
+  padding-top: 1.5rem !important;
+}
+
+.bg-white {
+  background-color: #fff !important;
+}
+
+.shadow-lg {
+  box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.175) !important;
+}
+
+.position-relative {
+  position: relative !important;
+}
+
+.list-unstyled {
+  padding-left: 0;
+  list-style: none;
+}
+
+/* Flexbox Utilities */
+.d-flex {
+  display: flex !important;
+}
+
+.flex-column {
+  flex-direction: column !important;
+}
+
+@media (min-width: 768px) {
+  .flex-md-row {
+    flex-direction: row !important;
+  }
+}
+
+.media {
+  display: flex;
+  align-items: flex-start;
+}
+
+.media-body {
+  flex: 1;
+}
+
+/* Pillar Styles */
+body {
+  font-family: 'Roboto', sans-serif;
+  background: #F7F8FA;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  color: #434E5E;
+}
+
+.theme-bg-primary {
+  background-color: #434E5E;
+}
+
+.theme-progress-bar-dark {
+  background-color: #434E5E;
+}
+
+.resume-wrapper {
+  padding-top: 80px;
+  padding-bottom: 60px;
+}
+
+.resume-wrapper-inner {
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.resume-header {
+  background: #434E5E;
+  color: rgba(255, 255, 255, 0.9);
+  height: 220px;
+}
+
+.resume-header .picture {
+  width: 220px;
+  height: 220px;
+  object-fit: cover;
+}
+
+.resume-header .name {
+  font-size: 2.25rem;
+  letter-spacing: 0.175rem;
+  font-weight: 900;
+}
+
+.resume-header .title {
+  font-size: 1.5rem;
+}
+
+.resume-header a {
+  color: rgba(255, 255, 255, 0.6);
+  text-decoration: none;
+}
+
+.resume-header a:hover {
+  color: white;
+}
+
+.resume-social {
+  font-size: 0.875rem;
+}
+
+.resume-social .fa-container {
+  font-size: 1rem;
+  display: inline-block;
+  width: 24px;
+  height: 24px;
+  border-radius: 0.125rem;
+  background: white;
+  color: #434E5E;
+  text-align: center;
+  line-height: 24px;
+}
+
+.resume-section-title {
+  font-size: 1.25rem;
+  position: relative;
+  color: #434E5E;
+}
+
+.resume-section-title:after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 1.5px;
+  background: #8d9aad;
+}
+
+.resume-section-content {
+  color: #58677c;
+}
+
+.resume-timeline {
+  padding-left: 2rem;
+  position: relative;
+}
+
+.resume-timeline:before {
+  content: "";
+  display: inline-block;
+  width: 3px;
+  height: 100%;
+  background: #aab4c3;
+  left: 6px;
+  top: 4px;
+  position: absolute;
+}
+
+.resume-timeline-item {
+  position: relative;
+}
+
+.resume-timeline-item:before {
+  content: "";
+  display: inline-block;
+  position: absolute;
+  left: -32px;
+  top: 3px;
+  width: 15px;
+  height: 15px;
+  border: 4px solid #58677c;
+  background: white;
+  border-radius: 50%;
+}
+
+.resume-company-name {
+  color: #58677c;
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+.resume-position-time {
+  font-size: 0.875rem;
+  color: #aab4c3;
+}
+
+.resume-position-title {
+  font-size: 1.125rem;
+  color: #434E5E;
+}
+
+.resume-skill-name {
+  font-size: 0.8125rem;
+  color: #434E5E;
+}
+
+.progress {
+  display: flex;
+  height: 0.6rem;
+  overflow: hidden;
+  font-size: 0.75rem;
+  background-color: #e9ecef;
+  border-radius: 0.25rem;
+}
+
+.progress-bar {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  color: #fff;
+  text-align: center;
+  white-space: nowrap;
+  background-color: #007bff;
+  transition: width 0.6s ease;
+}
+
+@media (max-width: 767.98px) {
+  .resume-wrapper {
+    padding-top: 0;
+  }
+  .resume-header {
+    height: auto;
+  }
+  .resume-header .picture {
+    width: 120px;
+    height: 120px;
+    border-radius: 4px;
+  }
+}
+</style>

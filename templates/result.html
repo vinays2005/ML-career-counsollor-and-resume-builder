@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Career Result</title>
+
+    <style>
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            text-align: center;
+            padding-top: 80px;
+            margin: 0;
+        }
+
+        .card {
+            background: white;
+            width: 50%;
+            margin: auto;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+
+        h2 {
+            color: #2c3e50;
+        }
+
+        h3 {
+            color: #27ae60;
+            font-size: 26px;
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 20px;
+            background: #27ae60;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            margin: 10px;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            background: #219150;
+        }
+
+        .back {
+            background: #3498db;
+        }
+
+        .back:hover {
+            background: #2980b9;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="card">
+    <h2>Predicted Career Path</h2>
+    <h3>{{ career }}</h3>
+
+    <!-- ✅ Correct Blueprint Link -->
+    <a href="{{ url_for('career.summary', career=career) }}" class="btn">
+        View Career Summary →
+    </a>
+
+    <!-- ✅ Go Back To Career Form -->
+    <a href="{{ url_for('career.home') }}" class="btn back">
+        Try Again
+    </a>
+</div>
+
+</body>
+</html>

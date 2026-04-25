@@ -1,0 +1,62 @@
+body {
+    background:#f0f0f0;
+    margin: 0;
+    padding: 30px 0;
+    font-family: Arial, sans-serif;
+}
+
+#resumePreview {
+    
+   
+    box-shadow: 0 0 20px rgba(0,0,0,0.15);
+     width: 90%;
+    max-width: 1000px;
+    margin: 40px auto;
+    background: white;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+    border-radius: 10px;
+}
+
+.template2 {
+    width: 90%;
+    max-width: 1000px;
+    min-height: auto;
+   
+    font-family: Georgia, serif;
+    margin: auto;
+    background: #f4f4f4;
+    padding: 40px;
+}
+
+.template2 .header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.template2 img {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+.template2 h1 {
+    font-size: 40px;
+    margin: 0;
+}
+
+.template2 h2 {
+    border-bottom: 1px solid #ccc;
+    padding-bottom: 5px;
+    margin-top: 30px;
+}
+
+.template2 .section {
+    margin-top: 20px;
+}
+@media print {
+    body {
+        margin: 0;
+    }
+}

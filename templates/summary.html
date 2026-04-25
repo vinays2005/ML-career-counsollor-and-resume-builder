@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Career Summary</title>
+
+    <style>
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            margin: 0;
+            padding: 60px 0;
+        }
+
+        .card {
+            width: 60%;
+            margin: auto;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+        }
+
+        h2 {
+            color: #2c3e50;
+            margin-bottom: 25px;
+        }
+
+        h3 {
+            color: #34495e;
+            margin-top: 20px;
+        }
+
+        p {
+            color: #555;
+            line-height: 1.6;
+        }
+
+        .btn {
+            display: inline-block;
+            margin-top: 30px;
+            padding: 12px 20px;
+            background: #27ae60;
+            color: white;
+            text-decoration: none;
+            border-radius: 6px;
+            transition: 0.3s;
+        }
+
+        .btn:hover {
+            background: #219150;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="card">
+
+    <h2>{{ career }}</h2>
+
+    <h3>Description</h3>
+    <p>{{ summary.description }}</p>
+
+    <h3>Why this career?</h3>
+    <p>{{ summary.why }}</p>
+
+    <h3>Required Skills</h3>
+    <p>{{ summary.skills }}</p>
+
+    <h3>Future Scope</h3>
+    <p>{{ summary.future }}</p>
+
+    <!-- ✅ Correct Blueprint Link -->
+    <a href="{{ url_for('career.home') }}" class="btn">
+        ← Try Again
+    </a>
+
+</div>
+
+</body>
+</html>

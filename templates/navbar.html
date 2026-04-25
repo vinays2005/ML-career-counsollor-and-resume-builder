@@ -1,0 +1,330 @@
+<!-- Navigation Bar Component -->
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm fixed-top">
+  <div class="container">
+    <!-- Logo -->
+    <img src="{{ url_for('static', filename='uploads/logo.jpeg') }}"
+         alt="Logo"
+         style="height:50px;"
+         onerror="this.style.display='none'"> <!-- Hide if logo doesn't exist -->
+
+    <!-- Brand -->
+    <a class="navbar-brand fw-bold text-primary" href="{{ url_for('user.dashboard') }}">
+      AI Career Counselor<span class="text-warning"> & Resume Builder</span>
+    </a>
+    
+    <!-- Mobile Toggle Button -->
+    <button class="navbar-toggler" type="button" 
+            data-bs-toggle="collapse" 
+            data-bs-target="#navbarNav"
+            aria-controls="navbarNav"
+            aria-expanded="false"
+            aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <!-- Navigation Links -->
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto align-items-center">
+
+        <!-- Home -->
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'user.dashboard' %}active{% endif %}" 
+             href="{{ url_for('user.dashboard') }}">
+            <i class="fas fa-home me-1"></i>Home
+          </a>
+        </li>
+
+        <!-- Assessment -->
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'career.home' %}active{% endif %}" 
+             href="{{ url_for('career.home') }}">
+            <i class="fas fa-clipboard-list me-1"></i>Assessment
+          </a>
+        </li>
+
+        <!-- Resume Builder -->
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'user.resume' %}active{% endif %}" 
+             href="{{ url_for('user.resume') }}">
+            <i class="fas fa-file-alt me-1"></i>Resume
+          </a>
+        </li>
+
+        <!-- OCR Resume Builder -->
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'ocr.ocr_resume' %}active{% endif %}" 
+             href="{{ url_for('ocr.ocr_resume') }}">
+            <i class="fas fa-camera me-1"></i>OCR Resume
+          </a>
+        </li>
+
+        <!-- Jobs (Future Feature) -->
+        
+
+        {% if session.user_id %}
+        <!-- User Dropdown Menu -->
+        <li class="nav-item dropdown ms-3">
+          <a class="nav-link dropdown-toggle d-flex align-items-center"
+             href="#"
+             id="profileDropdown"
+             role="button"
+             data-bs-toggle="dropdown"
+             aria-expanded="false">
+             
+            <!-- User Avatar -->
+            <img src="https://cdn-icons-png.flaticon.com/512/3135/3135715.png"
+                 width="35"
+                 height="35"
+                 class="rounded-circle border border-2 border-primary"
+                 style="object-fit:cover;"
+                 alt="Profile">
+            
+            <!-- Username (hidden on mobile) -->
+            <span class="ms-2 d-none d-lg-inline">{{ session.username }}</span>
+          </a>
+
+          <ul class="dropdown-menu dropdown-menu-end shadow"
+              aria-labelledby="profileDropdown">
+
+            <li class="dropdown-header bg-light">
+              <div class="fw-bold">{{ session.username }}</div>
+              <small class="text-muted">{{ session.email }}</small>
+            </li>
+
+            <li><hr class="dropdown-divider"></li>
+
+            <li>
+              <a class="dropdown-item" href="{{ url_for('user.profile') }}">
+                <i class="fas fa-user me-2"></i>My Profile
+              </a>
+            </li>
+
+            <li>
+              <a class="dropdown-item" href="{{ url_for('user.dashboard') }}">
+                <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+              </a>
+            </li>
+
+            <li>
+              <a class="dropdown-item" href="{{ url_for('user.resume') }}">
+                <i class="fas fa-file-alt me-2"></i>My Resumes
+              </a>
+            </li>
+
+            {% if session.role == 'admin' %}
+            <li><hr class="dropdown-divider"></li>
+            <li>
+              <a class="dropdown-item text-primary" href="{{ url_for('admin.dashboard') }}">
+                <i class="fas fa-cog me-2"></i>Admin Panel
+              </a>
+            </li>
+            {% endif %}
+
+            <li><hr class="dropdown-divider"></li>
+
+            <li>
+              <a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}">
+                <i class="fas fa-sign-out-alt me-2"></i>Logout
+              </a>
+            </li>
+          </ul>
+        </li>
+
+        {% else %}
+        <!-- Login/Register for non-authenticated users -->
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('auth.login') }}">
+            <i class="fas fa-sign-in-alt me-1"></i>Login
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" href="{{ url_for('auth.register') }}">
+            <i class="fas fa-user-plus me-1"></i>Register
+          </a>
+        </li>
+        {% endif %}
+
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Add Font Awesome for icons (add this to your base template instead) -->
+{% if not fontawesome_loaded %}
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+{% endif %}
+
+<!-- Active link highlighting script -->
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Get current URL path
+    var path = window.location.pathname;
+    
+    // Remove active class from all nav links
+    document.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.remove('active');
+    });
+    
+    // Add active class to current nav link
+    document.querySelectorAll('.nav-link').forEach(link => {
+        if(link.getAttribute('href') === path) {
+            link.classList.add('active');
+        }
+    });
+});
+</script>
+
+<style>
+/* Navbar custom styles */
+.navbar {
+  padding: 0.5rem 1rem;
+  background: white;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.navbar-brand {
+  font-weight: 700;
+  color: #667eea !important;
+  transition: color 0.3s ease;
+}
+
+.navbar-brand:hover {
+  color: #764ba2 !important;
+}
+
+.navbar-brand span {
+  color: #ffc107;
+}
+
+.nav-link {
+  padding: 0.5rem 1rem !important;
+  color: #333 !important;
+  transition: all 0.3s ease;
+  position: relative;
+}
+
+.nav-link:hover {
+  color: #667eea !important;
+  background: rgba(102, 126, 234, 0.1);
+  border-radius: 5px;
+}
+
+.nav-link.active {
+  color: #667eea !important;
+  font-weight: 600;
+}
+
+.nav-link.active::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 1rem;
+  right: 1rem;
+  height: 2px;
+  background: #667eea;
+  border-radius: 2px;
+}
+
+.dropdown-menu {
+  min-width: 250px;
+  padding: 0.5rem 0;
+  border: none;
+  box-shadow: 0 5px 20px rgba(0,0,0,0.15);
+  border-radius: 10px;
+  animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dropdown-header {
+  padding: 0.75rem 1rem;
+  font-weight: 600;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.dropdown-item {
+  padding: 0.5rem 1rem;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+}
+
+.dropdown-item i {
+  width: 20px;
+  text-align: center;
+}
+
+.dropdown-item:hover {
+  background: #f0f2f5;
+  padding-left: 1.5rem;
+}
+
+.dropdown-item.text-danger:hover {
+  background: #dc3545;
+  color: white !important;
+}
+
+/* Responsive adjustments */
+@media screen and (max-width: 991px) {
+  .navbar-collapse {
+    background: white;
+    padding: 1rem;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+    margin-top: 1rem;
+  }
+  
+  .nav-link.active::after {
+    display: none;
+  }
+  
+  .nav-link.active {
+    background: rgba(102, 126, 234, 0.1);
+    border-radius: 5px;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .navbar-brand {
+    font-size: 1.1rem;
+  }
+  
+  .navbar-brand span {
+    display: none;
+  }
+  
+  .dropdown-menu {
+    width: 100%;
+    text-align: center;
+  }
+  
+  .dropdown-item {
+    justify-content: center;
+  }
+}
+
+/* Accessibility */
+.nav-link:focus {
+  outline: 2px solid #667eea;
+  outline-offset: 2px;
+  border-radius: 5px;
+}
+
+/* Loading animation for dropdown */
+.dropdown-toggle::after {
+  transition: transform 0.3s ease;
+}
+
+.dropdown.show .dropdown-toggle::after {
+  transform: rotate(180deg);
+}
+</style>

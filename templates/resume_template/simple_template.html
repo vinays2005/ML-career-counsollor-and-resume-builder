@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>{{ name }} - Resume</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px;
+            background: #f5f5f5;
+        }
+        .resume {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+        .contact {
+            color: #666;
+            margin-bottom: 20px;
+        }
+        .section {
+            margin-bottom: 20px;
+        }
+        .section-title {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 18px;
+            margin-bottom: 10px;
+        }
+        .skills span {
+            display: inline-block;
+            background: #e0e0e0;
+            padding: 5px 10px;
+            border-radius: 5px;
+            margin: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="resume">
+        <h1>{{ name }}</h1>
+        <div class="contact">
+            📧 {{ email }} | 📞 {{ phone }} | 📍 {{ location }}
+        </div>
+        
+        <div class="section">
+            <div class="section-title">Professional Summary</div>
+            <p>{{ about }}</p>
+        </div>
+        
+        <div class="section">
+            <div class="section-title">Skills</div>
+            <div class="skills">
+                {% for skill in skills %}
+                <span>{{ skill }}</span>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <div class="section">
+            <div class="section-title">Education</div>
+            <p>{{ education }}</p>
+        </div>
+        
+        <div class="section">
+            <div class="section-title">Projects</div>
+            <p>{{ projects }}</p>
+        </div>
+    </div>
+</body>
+</html>

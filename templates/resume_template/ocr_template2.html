@@ -1,0 +1,225 @@
+<!-- Floating buttons for actions -->
+<div style="position: fixed; top: 20px; right: 20px; z-index: 1000; display: flex; gap: 10px;">
+
+    <!-- Back Button -->
+    <a href="{{ url_for('user.back_to_resumes') }}" 
+       class="btn btn-secondary"
+       style="background: #6c757d; color: white; padding: 10px 15px; text-decoration: none; border-radius: 5px; font-weight: bold;">
+        ← Back to Resume Builder
+    </a>
+
+    <!-- PDF Download Button -->
+    <a href="{{ url_for('user.download_pdf', resume_id=resume.id, template=template) }}" 
+       class="btn btn-danger"
+       style="background: #dc3545; color: white; padding: 10px 15px; text-decoration: none; border-radius: 5px; font-weight: bold;">
+        📥 Download PDF
+    </a>
+
+    <!-- Template Switcher -->
+    <a href="{{ url_for('user.preview', resume_id=resume.id, template='template1') }}"
+       class="btn btn-outline-dark"
+       style="background: #f8f9fa; color: #333; padding: 10px 15px; text-decoration: none; border-radius: 5px; border: 1px solid #ddd;">
+        T1
+    </a>
+    <a href="{{ url_for('user.preview', resume_id=resume.id, template='template2') }}"
+       class="btn btn-outline-dark"
+       style="background: #f8f9fa; color: #333; padding: 10px 15px; text-decoration: none; border-radius: 5px; border: 1px solid #ddd;">
+        T2
+    </a>
+    <a href="{{ url_for('user.preview', resume_id=resume.id, template='template3') }}"
+       class="btn btn-outline-dark"
+       style="background: #f8f9fa; color: #333; padding: 10px 15px; text-decoration: none; border-radius: 5px; border: 1px solid #ddd;">
+        T3
+    </a>
+    <a href="{{ url_for('user.preview', resume_id=resume.id, template='template4') }}"
+       class="btn btn-outline-dark"
+       style="background: #f8f9fa; color: #333; padding: 10px 15px; text-decoration: none; border-radius: 5px; border: 1px solid #ddd;">
+        T4
+    </a>
+    <a href="{{ url_for('user.preview', resume_id=resume.id, template='template5') }}"
+       class="btn btn-outline-dark"
+       style="background: #f8f9fa; color: #333; padding: 10px 15px; text-decoration: none; border-radius: 5px; border: 1px solid #ddd;">
+        T5
+    </a>
+    <a href="{{ url_for('user.preview', resume_id=resume.id, template='template6') }}"
+       class="btn btn-outline-dark"
+       style="background: #f8f9fa; color: #333; padding: 10px 15px; text-decoration: none; border-radius: 5px; border: 1px solid #ddd;">
+        T6
+    </a>
+    <a href="{{ url_for('user.preview', resume_id=resume.id, template='template7') }}"
+       class="btn btn-outline-dark"
+       style="background: #f8f9fa; color: #333; padding: 10px 15px; text-decoration: none; border-radius: 5px; border: 1px solid #ddd;">
+        T7
+    </a>
+
+</div>
+
+<!-- PDF-specific styles -->
+{% if for_pdf %}
+<style>
+    div[style*="position: fixed"] { display: none !important; }
+    page { page-break-after: always; }
+    .container { height: auto !important; min-height: 29.7cm; }
+</style>
+{% endif %}
+
+<!-- Template 2 Resume Content -->
+<page size="A4">
+    <div class="container alternate">
+        <div class="header">
+            {% if resume.name and resume.name != '' %}
+            <div class="full-name">
+                <span class="first-name">{{ resume.name.split(' ')[0] }}</span> 
+                <span class="last-name">{{ resume.name.split(' ')[1] if resume.name.split(' ')|length > 1 else '' }}</span>
+            </div>
+            {% endif %}
+
+            {% if resume.email or resume.phone %}
+            <div class="contact-info">
+                {% if resume.email and resume.email != '' %}
+                <span class="email">Email: </span>
+                <span class="email-val">{{ resume.email }}</span>
+                {% endif %}
+                {% if resume.email and resume.phone %}<span class="separator"></span>{% endif %}
+                {% if resume.phone and resume.phone != '' %}
+                <span class="phone">Phone: </span>
+                <span class="phone-val">{{ resume.phone }}</span>
+                {% endif %}
+            </div>
+            {% endif %}
+
+            {% if resume.title or resume.about %}
+            <div class="about">
+                {% if resume.title and resume.title != '' %}
+                <span class="position">{{ resume.title }}</span>
+                {% endif %}
+                {% if resume.about and resume.about != '' %}
+                <span class="desc">{{ resume.about }}</span>
+                {% endif %}
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="details">
+            {% if (resume.experiences and resume.experiences|length > 0) or (resume.job_title and resume.job_title != '') %}
+            <div class="section">
+                <div class="section__title">Experience</div>
+                <div class="section__list">
+                    {% if resume.experiences and resume.experiences|length > 0 %}
+                        {% for exp in resume.experiences %}
+                        {% if exp.job_title and exp.job_title != '' %}
+                        <div class="section__list-item">
+                            <div class="left">
+                                <div class="name">{{ exp.job_title }}</div>
+                                {% if exp.company and exp.company != '' %}
+                                <div class="addr">{{ exp.company }}</div>
+                                {% endif %}
+                                <div class="duration">
+                                    {% if exp.start_date and exp.start_date != '' or exp.end_date and exp.end_date != '' %}
+                                        {{ exp.start_date or '' }} - {{ exp.end_date or 'Present' }}
+                                    {% elif exp.job_duration and exp.job_duration != '' %}
+                                        {{ exp.job_duration }}
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% if exp.description and exp.description != '' %}
+                            <div class="right">
+                                <div class="desc">{{ exp.description }}</div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                        {% endfor %}
+                    {% elif resume.job_title and resume.job_title != '' %}
+                    <div class="section__list-item">
+                        <div class="left">
+                            <div class="name">{{ resume.job_title }}</div>
+                            <div class="duration">{{ resume.job_duration or '' }}</div>
+                        </div>
+                        {% if resume.experience and resume.experience != '' %}
+                        <div class="right">
+                            <div class="desc">{{ resume.experience }}</div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if resume.education and resume.education != '' %}
+            <div class="section">
+                <div class="section__title">Education</div>
+                <div class="section__list">
+                    <div class="section__list-item">
+                        <div class="left">
+                            <div class="name">{{ resume.education }}</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if resume.projects and resume.projects != '' %}
+            <div class="section">
+                <div class="section__title">Projects</div>
+                <div class="section__list">
+                    <div class="section__list-item">
+                        <div class="text">{{ resume.projects }}</div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if resume.skills and resume.skills|length > 0 %}
+            <div class="section">
+                <div class="section__title">Skills</div>
+                <div class="skills">
+                    {% for skill in resume.skills %}
+                    {% if skill and skill != '' %}
+                    <div class="skills__item">{{ skill }}</div>
+                    {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if resume.interests and resume.interests != '' %}
+            <div class="section">
+                <div class="section__title">Interests</div>
+                <div class="section__list">
+                    <div class="section__list-item">{{ resume.interests }}</div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</page>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap');
+* { box-sizing: border-box; }
+body { margin: 0; background: #f2f4f8; font-family: 'Poppins', sans-serif; }
+.alternate { max-width: 1000px; margin: 50px auto; background: #ffffff; padding: 50px; border-radius: 10px; box-shadow: 0 10px 30px rgba(0,0,0,0.08); }
+.alternate .header { border-bottom: 2px solid #eaeaea; padding-bottom: 25px; margin-bottom: 40px; }
+.alternate .full-name { font-size: 32px; font-weight: 700; }
+.alternate .first-name { color: #2d3436; }
+.alternate .last-name { color: #27ae60; }
+.alternate .contact-info { margin-top: 10px; color: #636e72; font-size: 14px; }
+.alternate .separator { margin: 0 10px; }
+.alternate .about { margin-top: 20px; }
+.alternate .position { font-weight: 600; color: #2d3436; display: block; }
+.alternate .desc { color: #636e72; margin-top: 5px; }
+.alternate .section { margin-bottom: 40px; }
+.alternate .section__title { font-size: 18px; font-weight: 700; color: #27ae60; margin-bottom: 20px; position: relative; }
+.alternate .section__title::after { content: ""; width: 40px; height: 3px; background: #27ae60; position: absolute; left: 0; bottom: -8px; }
+.alternate .section__list-item { display: flex; justify-content: space-between; gap: 40px; margin-bottom: 25px; }
+.alternate .left { width: 40%; }
+.alternate .right { width: 60%; }
+.alternate .name { font-weight: 600; font-size: 16px; color: #2d3436; }
+.alternate .addr, .alternate .duration { font-size: 13px; color: #636e72; }
+.alternate .text { color: #555; }
+.alternate .skills { display: flex; flex-wrap: wrap; gap: 10px; }
+.alternate .skills__item { background: #27ae60; color: white; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 500; }
+@media(max-width:768px){ .alternate .section__list-item{ flex-direction: column; } .alternate .left, .alternate .right{ width: 100%; } }
+</style>

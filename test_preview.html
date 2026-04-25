@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test</title>
+</head>
+<body>
+    <h1>Test Resume Preview</h1>
+    <p>If you can see this, the iframe is working.</p>
+    <script>// Test iframe display
+const testIframe = document.createElement('iframe');
+testIframe.srcdoc = '<h1>Test</h1><p>If you see this, iframes work!</p>';
+testIframe.style.width = '100%';
+testIframe.style.height = '300px';
+document.getElementById('resumePreviewContainer').innerHTML = '';
+document.getElementById('resumePreviewContainer').appendChild(testIframe);</script>
+</body>
+</html>

@@ -1,0 +1,1034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OCR Resume Builder - AI Career Counselor</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    
+    <!-- html2pdf library -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" integrity="sha512-GsLlZN/3F2ErC5ifS5QtgpiJtWd43JWSuIgh7mbzZ8zBps+dvLusV+eNQATqgA/HdeKFVgA5v3S/cIrLF7QnIg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .main-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 90px 20px 30px;
+        }
+        
+        /* Cards */
+        .card-custom {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .card-header-custom {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            font-weight: 600;
+        }
+        
+        .card-body-custom {
+            padding: 25px;
+        }
+        
+        /* Extracted Text Box */
+        .extracted-text-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #dee2e6;
+        }
+        
+        /* Statistics */
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        
+        .stat-label {
+            font-size: 0.8rem;
+            opacity: 0.9;
+        }
+        
+        /* Form Sections */
+        .form-section {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .form-section h6 {
+            color: #667eea;
+            font-weight: 600;
+            margin-bottom: 15px;
+            border-left: 3px solid #667eea;
+            padding-left: 10px;
+        }
+        
+        /* Template Cards */
+        .template-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .template-card {
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 10px;
+            text-align: center;
+            flex: 1;
+            min-width: 70px;
+            background: white;
+        }
+        
+        .template-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        .template-card.selected {
+            border-color: #667eea;
+            background: linear-gradient(135deg, #f0f0ff 0%, #e8e8ff 100%);
+        }
+        
+        .template-preview-icon {
+            width: 100%;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.2rem;
+            margin-bottom: 6px;
+        }
+        
+        .template-name {
+            font-size: 0.75rem;
+            font-weight: 500;
+        }
+        
+        .skill-tag {
+            display: inline-block;
+            background: #e9ecef;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin: 3px;
+        }
+        
+        .photo-preview {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-top: 10px;
+            border: 2px solid #667eea;
+            display: none;
+        }
+        
+        .generate-btn {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 50px;
+            font-weight: 600;
+            width: 100%;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+        
+        .generate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(40, 167, 69, 0.3);
+        }
+        
+        .generate-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .loader {
+            display: none;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .back-link {
+            color: white;
+            text-decoration: none;
+            opacity: 0.8;
+            transition: all 0.3s ease;
+        }
+        
+        .back-link:hover {
+            opacity: 1;
+            color: white;
+        }
+        
+        .result-card {
+            background: white;
+            border-radius: 20px;
+            margin-top: 30px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            display: none;
+        }
+        
+        .result-card.show {
+            display: block;
+        }
+        
+        .result-header {
+            background: linear-gradient(135deg, #28a745, #20c997);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .result-header h5 {
+            margin: 0;
+            font-weight: 600;
+        }
+        
+        .resume-preview-container {
+            padding: 20px;
+            background: #f8f9fa;
+            min-height: 400px;
+        }
+        
+        .resume-frame {
+            width: 100%;
+            height: 600px;
+            border: none;
+            background: white;
+            border-radius: 10px;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            padding: 20px;
+            background: white;
+            border-top: 1px solid #e9ecef;
+            justify-content: center;
+        }
+        
+        .btn-action {
+            padding: 12px 30px;
+            border-radius: 50px;
+            font-size: 16px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .btn-download-pdf {
+            background: #dc3545;
+            color: white;
+        }
+        
+        .btn-download-html {
+            background: #6c757d;
+            color: white;
+        }
+        
+        .btn-save {
+            background: #007bff;
+            color: white;
+        }
+        
+        .btn-action:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 10px;
+        }
+        
+        @media (max-width: 768px) {
+            .template-card {
+                min-width: 60px;
+            }
+            .btn-action {
+                padding: 10px 20px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    {% include 'navbar.html' %}
+    
+    <div class="main-container">
+        <!-- Header with Back Link -->
+        <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+            <a href="{{ url_for('ocr.ocr_resume') }}" class="back-link">
+                <i class="fas fa-arrow-left me-2"></i> Upload Another File
+            </a>
+            <h4 class="text-white mb-0">
+                <i class="fas fa-file-alt me-2"></i> {{ filename }}
+            </h4>
+        </div>
+        
+        <!-- Main Card -->
+        <div class="card-custom">
+            <div class="card-header-custom">
+                <i class="fas fa-edit me-2"></i> Edit & Build Resume
+            </div>
+            <div class="card-body-custom">
+                <!-- Statistics -->
+                <div class="row g-2 mb-4">
+                    <div class="col-4">
+                        <div class="stat-box">
+                            <div class="stat-value">{{ extracted_text|length }}</div>
+                            <div class="stat-label">Characters</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="stat-box">
+                            <div class="stat-value">{{ extracted_text.split()|length }}</div>
+                            <div class="stat-label">Words</div>
+                        </div>
+                    </div>
+                    <div class="col-4">
+                        <div class="stat-box">
+                            <div class="stat-value">{{ extracted_text.split('\n')|length }}</div>
+                            <div class="stat-label">Lines</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Raw Extracted Text -->
+                <div class="mb-4">
+                    <h6><i class="fas fa-file-alt me-2"></i>Raw Extracted Text</h6>
+                    <div class="extracted-text-box">
+                        {{ extracted_text }}
+                    </div>
+                </div>
+                
+                <!-- Detected Information Summary -->
+                <div class="mb-4">
+                    <h6><i class="fas fa-check-circle me-2"></i>Detected Information</h6>
+                    <div class="row g-2">
+                        {% if parsed_data.name %}
+                        <div class="col-6 col-md-4">
+                            <div class="p-2 bg-light rounded">
+                                <small class="text-muted">Name</small><br>
+                                <strong>{{ parsed_data.name }}</strong>
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% if parsed_data.email %}
+                        <div class="col-6 col-md-4">
+                            <div class="p-2 bg-light rounded">
+                                <small class="text-muted">Email</small><br>
+                                <strong>{{ parsed_data.email }}</strong>
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% if parsed_data.phone %}
+                        <div class="col-6 col-md-4">
+                            <div class="p-2 bg-light rounded">
+                                <small class="text-muted">Phone</small><br>
+                                <strong>{{ parsed_data.phone }}</strong>
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% if parsed_data.location %}
+                        <div class="col-6 col-md-4">
+                            <div class="p-2 bg-light rounded">
+                                <small class="text-muted">Location</small><br>
+                                <strong>{{ parsed_data.location }}</strong>
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% if parsed_data.skills %}
+                        <div class="col-12">
+                            <div class="p-2 bg-light rounded">
+                                <small class="text-muted">Skills</small><br>
+                                <div>
+                                    {% for skill in parsed_data.skills[:8] %}
+                                    <span class="skill-tag">{{ skill }}</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <!-- Template Selection (All 7 Templates) -->
+                <div class="mb-4">
+                    <h6><i class="fas fa-palette me-2"></i>Choose Template</h6>
+                    <div class="template-grid" id="templateGrid">
+                        <div class="template-card" data-template="template1" onclick="selectTemplate('template1', this)">
+                            <div class="template-preview-icon"><i class="fas fa-magic"></i></div>
+                            <div class="template-name">Modern</div>
+                        </div>
+                        <div class="template-card" data-template="template2" onclick="selectTemplate('template2', this)">
+                            <div class="template-preview-icon"><i class="fas fa-scroll"></i></div>
+                            <div class="template-name">Classic</div>
+                        </div>
+                        <div class="template-card" data-template="template3" onclick="selectTemplate('template3', this)">
+                            <div class="template-preview-icon"><i class="fas fa-circle"></i></div>
+                            <div class="template-name">Minimal</div>
+                        </div>
+                        <div class="template-card" data-template="template4" onclick="selectTemplate('template4', this)">
+                            <div class="template-preview-icon"><i class="fas fa-briefcase"></i></div>
+                            <div class="template-name">Professional</div>
+                        </div>
+                        <div class="template-card" data-template="template5" onclick="selectTemplate('template5', this)">
+                            <div class="template-preview-icon"><i class="fas fa-star"></i></div>
+                            <div class="template-name">Elegant</div>
+                        </div>
+                        <div class="template-card" data-template="template6" onclick="selectTemplate('template6', this)">
+                            <div class="template-preview-icon"><i class="fas fa-layer-group"></i></div>
+                            <div class="template-name">Corporate</div>
+                        </div>
+                        <div class="template-card" data-template="template7" onclick="selectTemplate('template7', this)">
+                            <div class="template-preview-icon"><i class="fas fa-chalkboard-user"></i></div>
+                            <div class="template-name">Academic</div>
+                        </div>
+                    </div>
+                    <input type="hidden" id="selectedTemplate" value="template1">
+                </div>
+                
+                <!-- Resume Form Fields - Two Column Layout -->
+                <div class="row">
+                    <!-- LEFT COLUMN: Form -->
+                    <div class="col-md-6">
+                        <form id="resumeForm">
+                            <!-- Personal Info -->
+                            <div class="form-section">
+                                <h6><i class="fas fa-user me-2"></i>Personal Information</h6>
+                                <div class="row g-2">
+                                    <div class="col-12">
+                                        <input type="text" class="form-control form-control-sm" id="nameField" placeholder="Full Name" value="{{ parsed_data.name or '' }}">
+                                    </div>
+                                    <div class="col-12">
+                                        <input type="email" class="form-control form-control-sm" id="emailField" placeholder="Email" value="{{ parsed_data.email or '' }}">
+                                    </div>
+                                    <div class="col-6">
+                                        <input type="text" class="form-control form-control-sm" id="phoneField" placeholder="Phone" value="{{ parsed_data.phone or '' }}">
+                                    </div>
+                                    <div class="col-6">
+                                        <input type="text" class="form-control form-control-sm" id="locationField" placeholder="Location" value="{{ parsed_data.location or '' }}">
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Photo Upload -->
+                            <div class="form-section">
+                                <h6><i class="fas fa-camera me-2"></i>Profile Photo</h6>
+                                <input type="file" class="form-control form-control-sm" id="photoField" accept="image/jpeg,image/png,image/jpg">
+                                <small class="text-muted">Upload a professional photo (optional)</small>
+                                <div id="photoPreviewContainer" class="mt-2 text-center">
+                                    <img id="photoPreview" class="photo-preview" src="" alt="Preview">
+                                </div>
+                            </div>
+                            
+                            <!-- Professional -->
+                            <!-- <div class="form-section">
+                                <h6><i class="fas fa-briefcase me-2"></i>Professional</h6>
+                                <div class="mb-2">
+                                    <input type="text" class="form-control form-control-sm" id="titleField" placeholder="Job Title" value="{{ parsed_data.title or '' }}">
+                                </div>
+                                <div>
+                                    <textarea class="form-control form-control-sm" id="aboutField" rows="2" placeholder="About / Summary">{{ parsed_data.about or '' }}</textarea>
+                                </div>
+                            </div> -->
+                            
+                            <!-- Skills -->
+                            <div class="form-section">
+                                <h6><i class="fas fa-code me-2"></i>Skills</h6>
+                                <input type="text" class="form-control form-control-sm" id="skillsField" value="{{ parsed_data.skills|join(', ') if parsed_data.skills else '' }}" placeholder="Comma separated skills">
+                            </div>
+                            
+                            <!-- Education - Updated with Course and Duration -->
+                            <div class="form-section">
+                                <h6><i class="fas fa-graduation-cap me-2"></i>Education</h6>
+                                <div class="mb-2">
+                                    <input type="text" class="form-control form-control-sm" id="educationCourseField" placeholder="Course / Degree (e.g., BCA, MBA, B.Tech)" value="{{ parsed_data.education_course or '' }}">
+                                </div>
+                                <div class="mb-2">
+                                    <input type="text" class="form-control form-control-sm" id="educationInstitutionField" placeholder="Institution / University" value="{{ parsed_data.education_institution or '' }}">
+                                </div>
+                                <div>
+                                    <input type="text" class="form-control form-control-sm" id="educationDurationField" placeholder="Duration (e.g., 2020-2024, 4 years)" value="{{ parsed_data.education_duration or '' }}">
+                                </div>
+                                <small class="text-muted mt-1 d-block">Enter your degree, institution, and duration</small>
+                            </div>
+                            
+                            <!-- Work Experience -->
+                            <div class="form-section">
+                                <h6><i class="fas fa-briefcase me-2"></i>Work Experience</h6>
+                                <div class="mb-2">
+                                    <input type="text" class="form-control form-control-sm" id="jobTitleField" placeholder="Job Title" value="{{ parsed_data.job_title or '' }}">
+                                </div>
+                                <div class="mb-2">
+                                    <input type="text" class="form-control form-control-sm" id="jobDurationField" placeholder="Duration (e.g., 2022-2024)" value="{{ parsed_data.job_duration or '' }}">
+                                </div>
+                                <div>
+                                    <textarea class="form-control form-control-sm" id="experienceField" rows="2" placeholder="Job Description">{{ parsed_data.experience or '' }}</textarea>
+                                </div>
+                            </div>
+                            
+                            <!-- Projects -->
+                            <div class="form-section">
+                                <h6><i class="fas fa-project-diagram me-2"></i>Projects</h6>
+                                <textarea class="form-control form-control-sm" id="projectsField" rows="2" placeholder="Projects">{{ parsed_data.projects or '' }}</textarea>
+                            </div>
+                            
+                            <!-- Certifications - Updated with Duration -->
+                            <div class="form-section">
+                                <h6><i class="fas fa-certificate me-2"></i>Certifications</h6>
+                                <div class="mb-2">
+                                    <input type="text" class="form-control form-control-sm" id="certificationNameField" placeholder="Certification Name (e.g., AWS Certified, PMP)" value="">
+                                </div>
+                                <div>
+                                    <input type="text" class="form-control form-control-sm" id="certificationDurationField" placeholder="Year / Duration (e.g., 2023, 2023-2024)" value="">
+                                </div>
+                                <div class="mt-2">
+                                    <button type="button" class="btn btn-sm btn-outline-primary" onclick="addCertification()">
+                                        <i class="fas fa-plus me-1"></i> Add Certification
+                                    </button>
+                                </div>
+                                <div id="certificationsList" class="mt-2">
+                                    {% if parsed_data.certifications %}
+                                        {% for cert in parsed_data.certifications %}
+                                        <div class="certification-item bg-light p-2 rounded mb-1">
+                                            <strong>{{ cert.name or cert }}</strong>
+                                            {% if cert.duration %} - {{ cert.duration }}{% endif %}
+                                            <button type="button" class="btn btn-sm btn-danger float-end" onclick="removeCertification(this)">✕</button>
+                                        </div>
+                                        {% endfor %}
+                                    {% endif %}
+                                </div>
+                                <input type="hidden" id="certificationsField" value='{{ parsed_data.certifications|tojson if parsed_data.certifications else "[]" }}'>
+                            </div>
+                            
+                            <!-- Languages -->
+                            <div class="form-section">
+                                <h6><i class="fas fa-language me-2"></i>Languages</h6>
+                                <input type="text" class="form-control form-control-sm" id="languagesField" value="{{ parsed_data.languages|join(', ') if parsed_data.languages else '' }}" placeholder="Comma separated languages (e.g., English, Hindi, Marathi)">
+                                <small class="text-muted">Enter languages and proficiency (e.g., English - Fluent, Hindi - Native)</small>
+                            </div>
+                            
+                            <!-- Interests -->
+                            <div class="form-section">
+                                <h6><i class="fas fa-heart me-2"></i>Interests</h6>
+                                <input type="text" class="form-control form-control-sm" id="interestsField" value="{{ parsed_data.interests or '' }}" placeholder="Interests / Hobbies">
+                            </div>
+                            
+                            <!-- GitHub -->
+                            <div class="form-section">
+                                <h6><i class="fab fa-github me-2"></i>GitHub/Portfolio</h6>
+                                <input type="text" class="form-control form-control-sm" id="githubField" value="{{ parsed_data.github or '' }}" placeholder="GitHub or Portfolio link">
+                            </div>
+                            
+                            <!-- Generate Button -->
+                            <button type="button" class="generate-btn" onclick="generateResume()" id="generateBtn">
+                                <i class="fas fa-magic me-2"></i> Generate Resume
+                            </button>
+                            <div class="loader" id="loader"></div>
+                        </form>
+                    </div>
+                    
+                    <!-- RIGHT COLUMN: LIVE PREVIEW - REMOVED -->
+                </div>
+                
+                <!-- Hidden field for experience data -->
+                <input type="hidden" id="experienceData" value='[]'>
+                
+            </div>
+        </div>
+        
+        <!-- Result Card (Hidden until generation) -->
+        <div class="result-card" id="resultCard">
+            <div class="result-header">
+                <h5><i class="fas fa-file-alt me-2"></i>Generated Resume Preview</h5>
+                <span class="badge bg-light text-dark" id="templateBadge">Template: Modern</span>
+            </div>
+            <div class="resume-preview-container" id="resumePreviewContainer">
+                <div class="text-center text-muted p-5" style="min-height: 300px; display: flex; align-items: center; justify-content: center; flex-direction: column;">
+                    <i class="fas fa-file-alt fa-3x mb-3 opacity-50"></i>
+                    <p>Click "Generate Resume" to see your preview here</p>
+                </div>
+            </div>
+            <div class="action-buttons" id="actionButtons">
+                <button class="btn-action btn-download-pdf" onclick="downloadAsPDF()" id="pdfBtn">
+                    <i class="fas fa-file-pdf"></i> Download as PDF
+                </button>
+                <button class="btn-action btn-download-html" onclick="downloadAsHTML()">
+                    <i class="fas fa-file-code"></i> Download as HTML
+                </button>
+                <button class="btn-action btn-save" onclick="saveResume()">
+                    <i class="fas fa-save"></i> Save to Account
+                </button>
+                <button onclick="manualTest()" style="position:fixed; bottom:10px; right:10px; z-index:9999;">Test Preview</button>
+            </div>
+        </div>
+        
+        <!-- Back to Dashboard Link -->
+        <div class="text-center mt-4">
+            <a href="{{ url_for('user.dashboard') }}" class="back-link">
+                <i class="fas fa-arrow-left me-1"></i> Return to Dashboard
+            </a>
+        </div>
+    </div>
+    
+    <script>
+        let currentResumeHtml = '';
+        let currentTemplate = 'template1';
+        let currentPhotoData = '';
+        let certificationsArray = [];
+        
+        const templateNames = {
+            'template1': 'Modern',
+            'template2': 'Classic',
+            'template3': 'Minimal',
+            'template4': 'Professional',
+            'template5': 'Elegant',
+            'template6': 'Corporate',
+            'template7': 'Academic'
+        };
+        
+        // Initialize certifications from existing data
+        document.addEventListener('DOMContentLoaded', function() {
+            const existingCerts = document.getElementById('certificationsField').value;
+            if (existingCerts && existingCerts !== '[]') {
+                try {
+                    certificationsArray = JSON.parse(existingCerts);
+                    renderCertificationsList();
+                } catch(e) {
+                    certificationsArray = [];
+                }
+            }
+            
+            // Select template1 by default
+            const defaultCard = document.querySelector('.template-card[data-template="template1"]');
+            if (defaultCard) {
+                defaultCard.classList.add('selected');
+            }
+            document.getElementById('selectedTemplate').value = 'template1';
+            currentTemplate = 'template1';
+            console.log("✅ Page loaded, default template: template1");
+            
+            // Auto-generate initial resume
+            setTimeout(generateResume, 500);
+        });
+        
+        // Certification functions
+        function addCertification() {
+            const certName = document.getElementById('certificationNameField').value.trim();
+            const certDuration = document.getElementById('certificationDurationField').value.trim();
+            
+            if (!certName) {
+                alert('Please enter a certification name');
+                return;
+            }
+            
+            certificationsArray.push({
+                name: certName,
+                duration: certDuration
+            });
+            
+            document.getElementById('certificationNameField').value = '';
+            document.getElementById('certificationDurationField').value = '';
+            
+            renderCertificationsList();
+        }
+        
+        function removeCertification(btn) {
+            const index = btn.getAttribute('data-index');
+            if (index !== null) {
+                certificationsArray.splice(parseInt(index), 1);
+                renderCertificationsList();
+            } else {
+                // Fallback for dynamic removal
+                const div = btn.parentElement;
+                const index = Array.from(div.parentElement.children).indexOf(div);
+                if (index !== -1) {
+                    certificationsArray.splice(index, 1);
+                    renderCertificationsList();
+                }
+            }
+        }
+        
+        function renderCertificationsList() {
+            const container = document.getElementById('certificationsList');
+            const hiddenField = document.getElementById('certificationsField');
+            
+            if (!container) return;
+            
+            if (certificationsArray.length === 0) {
+                container.innerHTML = '<p class="text-muted small">No certifications added yet.</p>';
+                hiddenField.value = '[]';
+                return;
+            }
+            
+            let html = '';
+            certificationsArray.forEach((cert, index) => {
+                const certName = typeof cert === 'string' ? cert : cert.name;
+                const certDuration = typeof cert === 'string' ? '' : (cert.duration || '');
+                html += `
+                    <div class="certification-item bg-light p-2 rounded mb-1">
+                        <strong>${escapeHtml(certName)}</strong>
+                        ${certDuration ? ` - ${escapeHtml(certDuration)}` : ''}
+                        <button type="button" class="btn btn-sm btn-danger float-end" onclick="removeCertificationAtIndex(${index})">✕</button>
+                    </div>
+                `;
+            });
+            container.innerHTML = html;
+            hiddenField.value = JSON.stringify(certificationsArray);
+        }
+        
+        function removeCertificationAtIndex(index) {
+            certificationsArray.splice(index, 1);
+            renderCertificationsList();
+        }
+        
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            });
+        }
+        
+        // Photo upload handling
+        const photoInput = document.getElementById('photoField');
+        const photoPreview = document.getElementById('photoPreview');
+        
+        if (photoInput) {
+            photoInput.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        photoPreview.src = event.target.result;
+                        photoPreview.style.display = 'block';
+                        currentPhotoData = event.target.result;
+                    };
+                    reader.readAsDataURL(file);
+                } else {
+                    photoPreview.style.display = 'none';
+                    currentPhotoData = '';
+                }
+            });
+        }
+        
+        function selectTemplate(templateName, element) {
+            document.querySelectorAll('.template-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            element.classList.add('selected');
+            document.getElementById('selectedTemplate').value = templateName;
+            currentTemplate = templateName;
+            
+            const nameField = document.getElementById('nameField');
+            if (nameField && nameField.value) {
+                generateResume();
+            }
+        }
+        
+        function manualTest() {
+            const testHtml = '<h1 style="color:blue;">Test</h1><p>If you see this, preview works!</p>';
+            const blob = new Blob([testHtml], { type: 'text/html' });
+            const url = URL.createObjectURL(blob);
+            document.getElementById('resumePreviewContainer').innerHTML = `<iframe src="${url}" style="width:100%; height:600px; border:none;"></iframe>`;
+            document.getElementById('resultCard').classList.add('show');
+        }
+        
+        function generateResume() {
+            console.log("🔧 Generate Resume button clicked");
+            
+            const btn = document.getElementById('generateBtn');
+            const loader = document.getElementById('loader');
+            const resultCard = document.getElementById('resultCard');
+            const previewContainer = document.getElementById('resumePreviewContainer');
+            
+            // Get languages as array
+            const languagesValue = document.getElementById('languagesField').value;
+            const languages = languagesValue ? languagesValue.split(',').map(s => s.trim()).filter(s => s) : [];
+            
+            // Get education fields
+            const educationCourse = document.getElementById('educationCourseField').value;
+            const educationInstitution = document.getElementById('educationInstitutionField').value;
+            const educationDuration = document.getElementById('educationDurationField').value;
+            
+            // Build education string
+            let educationString = '';
+            if (educationCourse) educationString += educationCourse;
+            if (educationInstitution) educationString += (educationString ? ' - ' : '') + educationInstitution;
+            if (educationDuration) educationString += (educationString ? ' (' : '') + educationDuration + (educationString ? ')' : '');
+            
+            // Get form data
+            const formData = {
+                template: currentTemplate,
+                name: document.getElementById('nameField').value,
+                email: document.getElementById('emailField').value,
+                phone: document.getElementById('phoneField').value,
+                location: document.getElementById('locationField').value,
+                photo: currentPhotoData,
+                title: document.getElementById('titleField').value,
+                about: document.getElementById('aboutField').value,
+                skills: document.getElementById('skillsField').value.split(',').map(s => s.trim()).filter(s => s),
+                education: educationString,
+                education_course: educationCourse,
+                education_institution: educationInstitution,
+                education_duration: educationDuration,
+                projects: document.getElementById('projectsField').value,
+                interests: document.getElementById('interestsField').value,
+                github: document.getElementById('githubField').value,
+                job_title: document.getElementById('jobTitleField').value,
+                job_duration: document.getElementById('jobDurationField').value,
+                experience: document.getElementById('experienceField').value,
+                certifications: certificationsArray,
+                languages: languages,
+                experiences: []
+            };
+            
+            console.log("📤 Sending data:", formData);
+            
+            btn.disabled = true;
+            loader.style.display = 'block';
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i> Generating...';
+            
+            fetch('{{ url_for("ocr.generate_resume_ajax") }}', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(formData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                btn.disabled = false;
+                loader.style.display = 'none';
+                btn.innerHTML = '<i class="fas fa-magic me-2"></i> Generate Resume';
+                
+                if (data.success && data.html) {
+                    resultCard.classList.add('show');
+                    const blob = new Blob([data.html], { type: 'text/html' });
+                    const blobUrl = URL.createObjectURL(blob);
+                    previewContainer.innerHTML = `<iframe src="${blobUrl}" style="width:100%; height:600px; border:none;"></iframe>`;
+                    currentResumeHtml = data.html;
+                    document.getElementById('templateBadge').innerHTML = `Template: ${templateNames[currentTemplate] || currentTemplate}`;
+                    document.getElementById('actionButtons').style.display = 'flex';
+                } else {
+                    alert('Error: ' + (data.message || 'Failed to generate resume'));
+                }
+            })
+            .catch(error => {
+                console.error("❌ Fetch error:", error);
+                btn.disabled = false;
+                loader.style.display = 'none';
+                btn.innerHTML = '<i class="fas fa-magic me-2"></i> Generate Resume';
+                alert('Error: ' + error.message);
+            });
+        }
+        
+        function downloadAsHTML() {
+            if (!currentResumeHtml) return;
+            const blob = new Blob([currentResumeHtml], { type: 'text/html' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `resume_${currentTemplate}.html`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        }
+        
+        function downloadAsPDF() {
+            if (!currentResumeHtml) return;
+            
+            const element = document.createElement('div');
+            element.innerHTML = currentResumeHtml;
+            
+            const style = document.createElement('style');
+            style.textContent = `
+                @media print {
+                    body { margin: 0; padding: 20px; }
+                    .no-print { display: none !important; }
+                }
+            `;
+            element.appendChild(style);
+            
+            const opt = {
+                margin: [0.5, 0.5, 0.5, 0.5],
+                filename: `resume_${currentTemplate}.pdf`,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, letterRendering: true },
+                jsPDF: { unit: 'in', format: 'a4', orientation: 'portrait' }
+            };
+            
+            const pdfBtn = document.getElementById('pdfBtn');
+            const originalText = pdfBtn.innerHTML;
+            pdfBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Generating PDF...';
+            pdfBtn.disabled = true;
+            
+            html2pdf().set(opt).from(element).save()
+                .then(() => {
+                    pdfBtn.innerHTML = originalText;
+                    pdfBtn.disabled = false;
+                })
+                .catch(error => {
+                    console.error('PDF generation error:', error);
+                    pdfBtn.innerHTML = originalText;
+                    pdfBtn.disabled = false;
+                    alert('Error generating PDF: ' + error.message);
+                });
+        }
+        
+        function saveResume() {
+            if (!currentResumeHtml) return;
+            
+            const languagesValue = document.getElementById('languagesField').value;
+            const languages = languagesValue ? languagesValue.split(',').map(s => s.trim()).filter(s => s) : [];
+            
+            const educationCourse = document.getElementById('educationCourseField').value;
+            const educationInstitution = document.getElementById('educationInstitutionField').value;
+            const educationDuration = document.getElementById('educationDurationField').value;
+            
+            let educationString = '';
+            if (educationCourse) educationString += educationCourse;
+            if (educationInstitution) educationString += (educationString ? ' - ' : '') + educationInstitution;
+            if (educationDuration) educationString += (educationString ? ' (' : '') + educationDuration + (educationString ? ')' : '');
+            
+            const formData = {
+                name: document.getElementById('nameField').value,
+                email: document.getElementById('emailField').value,
+                phone: document.getElementById('phoneField').value,
+                location: document.getElementById('locationField').value,
+                photo: currentPhotoData,
+                title: document.getElementById('titleField').value,
+                about: document.getElementById('aboutField').value,
+                skills: document.getElementById('skillsField').value.split(',').map(s => s.trim()).filter(s => s),
+                education: educationString,
+                education_course: educationCourse,
+                education_institution: educationInstitution,
+                education_duration: educationDuration,
+                projects: document.getElementById('projectsField').value,
+                interests: document.getElementById('interestsField').value,
+                github: document.getElementById('githubField').value,
+                job_title: document.getElementById('jobTitleField').value,
+                job_duration: document.getElementById('jobDurationField').value,
+                experience: document.getElementById('experienceField').value,
+                certifications: certificationsArray,
+                languages: languages,
+                experiences: [],
+                resume_html: currentResumeHtml
+            };
+            
+            const saveBtn = event.target;
+            const originalText = saveBtn.innerHTML;
+            saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+            saveBtn.disabled = true;
+            
+            fetch('{{ url_for("ocr.save_ocr_resume_data") }}', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(formData)
+            })
+            .then(response => response.json())
+            .then(data => {
+                saveBtn.innerHTML = originalText;
+                saveBtn.disabled = false;
+                if (data.success) {
+                    alert('✅ Resume saved successfully!');
+                } else {
+                    alert('❌ Error: ' + data.message);
+                }
+            })
+            .catch(error => {
+                saveBtn.innerHTML = originalText;
+                saveBtn.disabled = false;
+                alert('Error: ' + error);
+            });
+        }
+    </script>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

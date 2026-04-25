@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Display</title>
+    <style>
+        body { font-family: Arial; padding: 20px; }
+        .preview { width: 100%; height: 600px; border: 1px solid #ccc; margin-top: 20px; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Test Resume Display</h1>
+    <button onclick="testSimple()">Test Simple HTML</button>
+    <button onclick="testAjax()">Test AJAX Generation</button>
+    <button onclick="testFile()">Test from File</button>
+    <div id="preview" class="preview"></div>
+    
+    <script>
+        function testSimple() {
+            const html = '<h1 style="color:blue;">Simple Test</h1><p>This is a simple HTML test. If you see this, the iframe works!</p>';
+            document.getElementById('preview').innerHTML = `<iframe srcdoc="${html.replace(/[&<>]/g, function(m) {
+                if (m === '&') return '&amp;';
+                if (m === '<') return '&lt;';
+                if (m === '>') return '&gt;';
+                return m;
+            })}" style="width:100%; height:100%; border:none;"></iframe>`;
+        }
+        
+        function testAjax() {
+            fetch('/ocr/generate-resume-ajax', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    template: 'template1',
+                    personal_info: { name: 'Vinay Sutar', email: 'vinay@test.com' },
+                    professional: { title: 'Developer' },
+                    skills: ['Python', 'JavaScript'],
+                    education: 'BCA',
+                    projects: '',
+                    interests: '',
+                    github: '',
+                    experience: []
+                })
+            })
+            .then(r => r.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('preview').innerHTML = `<iframe srcdoc="${data.html.replace(/[&<>]/g, function(m) {
+                        if (m === '&') return '&amp;';
+                        if (m === '<') return '&lt;';
+                        if (m === '>') return '&gt;';
+                        return m;
+                    })}" style="width:100%; height:100%; border:none;"></iframe>`;
+                } else {
+                    document.getElementById('preview').innerHTML = `<div style="color:red;">Error: ${data.message}</div>`;
+                }
+            });
+        }
+        
+        function testFile() {
+            // Try to load a saved debug file
+            fetch('/static/uploads/debug_resume_template1.html')
+                .then(r => r.text())
+                .then(html => {
+                    document.getElementById('preview').innerHTML = `<iframe srcdoc="${html.replace(/[&<>]/g, function(m) {
+                        if (m === '&') return '&amp;';
+                        if (m === '<') return '&lt;';
+                        if (m === '>') return '&gt;';
+                        return m;
+                    })}" style="width:100%; height:100%; border:none;"></iframe>`;
+                })
+                .catch(e => console.error('File not found:', e));
+        }
+    </script>
+</body>
+</html>
